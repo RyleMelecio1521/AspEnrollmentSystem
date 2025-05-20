@@ -1,0 +1,138 @@
+﻿@using EnrollmentASP.Models
+
+@{
+    ViewBag.Title = "Dashboard";
+
+    var student = Model.Student;
+    string academicYear = Model.AcademicYear ?? "N/A";
+    string academicSemester = Model.AcademicSemester ?? "N/A";
+    string enrollmentStatus = Model.EnrollmentStatus ?? "Not enrolled";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/dashboard.css?v=1234" />
+</head>
+<body>
+    @Html.AntiForgeryToken()
+    <div class="my_screen">
+        <div class="dashboard-container">
+            <h1>Welcome, @student.FirstName @student.LastName</h1>
+            <p><strong>Your Student ID:</strong> @student.StudId</p>
+            <input type="hidden" id="studentId" value="@student.StudId" />
+
+            <p><strong>School Year:</strong> @academicYear</p>
+            <p><strong>Semester:</strong> @academicSemester</p>
+            <p><strong>Enrollment Status:</strong> @enrollmentStatus</p>
+
+
+            <input class="btn_dashboard" type="button" id="button_enroll" value="ENROLL" /><br /><br />
+            <input class="btn_dashboard" type="button" id="button_cor" value="COR" /><br /><br />
+            <input class="btn_dashboard" type="button" id="button_grades" value="MY GRADES" /><br /><br />
+        </div>
+
+        <div class="view_grades" id="view_grades" hidden>
+            <h1>My Grades</h1>
+            <div id="grades_container">
+                <!-- Grades will be loaded here -->
+            </div>
+        </div>
+
+
+        <div class="enroll_content" id="enroll_content" hidden>
+            <h1 class="choose-title">CHOOSE</h1>
+            COLLEGES:
+            <select id="college" name="college" onchange="updateCourses()">
+                <option value="">SELECT A COLLEGE</option>
+                <option value="2">COLLEGE OF ARTS AND SCIENCES</option>
+                <option value="3">COLLEGE OF EDUCATION</option>
+                <option value="4">COLLEGE OF ENGINEERING</option>
+                <option value="1">COLLEGE OF COMPUTER, INFORMATION COMMUNICATION TECHNOLOGY</option>
+            </select><br /><br />
+
+            COURSES:
+            <select id="courses" name="courses">
+                <option value="">Select a College First</option>
+            </select>
+
+            YEAR LEVEL:
+            <select name="year_level" id="year_level">
+                <option value="1">1ST YEAR</option>
+                <option value="2">2ND YEAR</option>
+                <option value="3">3RD YEAR</option>
+                <option value="4">4TH YEAR</option>
+            </select>
+
+
+            SEMESTER:
+            <select name="semester" id="semester">
+                <option value="1st">1ST SEMESTER</option>
+                <option value="2nd">2ND SEMESTER</option>
+            </select>
+
+            <input type="submit" value="Next" id="enroll_content_next">
+        </div>
+
+        <div class="study_load_btn" id="study_load_btn" hidden>
+            <input class="btn_dashboard" type="submit" id="button_regular_load" value="REGULAR STUDY LOAD"><br><br>
+            <input class="btn_dashboard" type="submit" id="button_custom_load" value="CUSTOMIZE STUDY LOAD">
+        </div>
+
+        <div class="regular_study_load" id="regular_study_load" hidden>
+            <h1 class="regular_study_load_title">Regular Study Load</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject ID</th>
+                        <th>Code</th>
+                        <th>Title</th>
+                        <th>Units</th>
+                        <th>Lec Hours</th>
+                        <th>Lab Hours</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+            <input type="submit" id="btn_study_load" value="ENROLL">
+        </div>
+
+        <div class="custom_study_load" id="custom_study_load" hidden>
+            <h1 class="custom_study_load_title">Customize Your Study Load</h1>
+            <form id="custom_study_load_form">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Select</th>
+                            <th>Subject ID</th>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Units</th>
+                            <th>Lec Hours</th>
+                            <th>Lab Hours</th>
+                            <th>Schedule</th>
+                        </tr>
+                    </thead>
+                    <tbody id="custom_study_load_tbody">
+                        <!-- Rows will be dynamically populated here with checkboxes and schedule dropdown -->
+                    </tbody>
+                </table>
+                <br>
+                <input type="submit" id="btn_custom_enroll" value="ENROLL SELECTED SUBJECTS" disabled>
+            </form>
+        </div>
+
+
+
+
+
+    </div>
+    <script src="~/Scripts/jquery/jquery.js"></script>
+    <script src="~/Scripts/jquery/dashboard.js"></script>
+</body>
+</html>

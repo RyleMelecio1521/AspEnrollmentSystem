@@ -1,0 +1,58 @@
+﻿body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-color: #aedff3;
+}
+
+.freshman-container {
+    background-color: #ffffff;
+    padding: 30px;
+    width: 50%;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.freshman-title {
+    font-size: 35px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.freshman-container input[type="submit"],
+.freshman-container input[type="text"],
+.freshman-container input[type="file"],
+.freshman-container select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+    .freshman-container select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.freshman-container input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+    .freshman-container input[type="submit"]:hover {
+        background-color: #45a049;
+    }

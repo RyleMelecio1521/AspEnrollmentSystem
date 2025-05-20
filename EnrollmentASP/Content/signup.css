@@ -1,0 +1,77 @@
+﻿body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #e6f2ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.register-container {
+    background-color: #ffffff;
+    padding: 30px;
+    width: 90%;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+.register-title {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #333;
+    text-align: center;
+}
+
+.register-container input[type="text"],
+.register-container input[type="email"],
+.register-container input[type="date"],
+.register-container input[type="submit"],
+.register-container select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+    .register-container input[type="text"]:focus,
+    .register-container input[type="email"]:focus,
+    .register-container input[type="date"]:focus,
+    .register-container select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.register-container input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+    .register-container input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+
+.register-container p {
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.register-container a {
+    text-decoration: none;
+    color: #4CAF50;
+}
+
+    .register-container a:hover {
+        text-decoration: underline;
+    }

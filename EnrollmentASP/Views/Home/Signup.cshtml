@@ -1,0 +1,57 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Register";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/signup.css" />
+</head>
+<body>
+
+    <div class="register-container">
+        <h1 class="register-title">REGISTER</h1>
+
+        @if (ViewBag.Message != null)
+        {
+            <div style="color: green; font-weight: bold;">
+                @ViewBag.Message
+            </div>
+        }
+
+        <form method="post" action="@Url.Action("Signup", "Home")">
+            @Html.AntiForgeryToken()
+
+            FIRST NAME: <input type="text" name="fname" placeholder="Enter your first name" /><br /><br />
+            LAST NAME: <input type="text" name="lname" placeholder="Enter your last name" /><br /><br />
+            MIDDLE NAME: <input type="text" name="mname" placeholder="Enter your middle name" /><br /><br />
+            DATE OF BIRTH: <input type="date" name="dob" /><br /><br />
+            CONTACT NUMBER: <input type="text" name="contact" placeholder="Enter your contact number" /><br /><br />
+            ADDRESS: <input type="text" name="address" placeholder="Enter your address" /><br /><br />
+            EMAIL: <input type="email" name="email" placeholder="Enter your email" /><br /><br />
+
+            GENDER:
+            <select name="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select><br /><br />
+
+            CATEGORY:
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="regular">Freshman Regular</option>
+                <option value="irregular">Irregular</option>
+            </select><br /><br />
+
+            <input type="submit" value="Register" />
+        </form>
+        <br />
+        <p>Already have an account? <a href="@Url.Action("Login", "Home")">Login here</a></p>
+    </div>
+
+</body>
+</html>

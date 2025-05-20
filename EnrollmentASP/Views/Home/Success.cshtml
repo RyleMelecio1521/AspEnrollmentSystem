@@ -1,0 +1,26 @@
+﻿@{
+    ViewBag.Title = "Registered Successfully";
+    var student_id = TempData["student_id"];
+    var student = TempData["student"] as Dictionary<string, string>;
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Registered Successfully</title>
+    <link rel="stylesheet" href="~/Content/success.css" />
+</head>
+<body>
+    <div class="success-container">
+        <h2>Registered Successfully</h2>
+        <p><strong>Student ID:</strong> @ViewBag.StudentId</p>
+        <p><strong>Full Name:</strong> @student["fname"] @student["mname"] @student["lname"]</p>
+        <p><strong>Date of Birth:</strong> @student["dob"]</p>
+        <p><strong>Email:</strong> @student["email"]</p>
+        <a href="@Url.Action("Login", "Home")">Go back to Login</a>
+    </div>
+</body>
+</html>
+

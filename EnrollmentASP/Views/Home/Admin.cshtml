@@ -1,0 +1,240 @@
+﻿@using EnrollmentASP.Models
+@{
+    ViewBag.Title = "Admin";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/admin.css" />
+</head>
+<body>
+    <div class="admin-container">
+        <h1> HELLO NIGGA </h1>
+
+        <input class="btn_admin" type="submit" id="button_add_college" value="ADD COLLEGE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_course" value="ADD COURSE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_professor" value="ADD PROFESSOR" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_subject" value="ADD SUBJECT" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_schedule" value="ADD SCHEDULE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_enroll_student" value="MANAGE ENROLLMENTS" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_grade_students" value="MANAGE GRADES" /><br /><br />
+    </div>
+
+    <div class="add_college" id="add_college" hidden>
+        <h2 class="add_college_title">Add College</h2>
+        <form id="addCollegeForm">
+            ENTER COLLEGE NAME: <input type="text" id="collegeName" name="CollegeName" class="form-control" placeholder="Enter college name" required />
+            <br />
+            <button type="submit" class="btn btn-primary">Add College</button>
+        </form>
+    </div>
+
+    <div class="add_course" id="add_course" hidden>
+        <h2 class="add_course_title">Add Course</h2>
+        <form id="addCourseForm">
+            ENTER COURSE NAME:
+            <input type="text" id="courseName" name="CourseName" class="form-control" placeholder="Enter course name" required />
+            <br />
+            SELECT COLLEGE:
+            <select id="collegeSelect" name="CollegeId" class="form-control" required>
+                <option value="">-- Select College --</option>
+                @foreach (var college in ViewBag.Colleges as List<College>)
+                {
+                    <option value="@college.CollegeId">@college.CollegeName</option>
+                }
+            </select>
+            <br />
+            <button type="submit" class="btn btn-primary">Add Course</button>
+        </form>
+    </div>
+
+    <div class="add_professor" id="add_professor" hidden>
+        <h2 class="add_professor_title">Add Professor</h2>
+        <form id="addProfessorForm">
+            FIRST NAME:
+            <input type="text" id="profFirstName" name="FirstName" class="form-control" placeholder="Enter first name" required />
+            <br />
+            LAST NAME:
+            <input type="text" id="profLastName" name="LastName" class="form-control" placeholder="Enter last name" required />
+            <br />
+            MIDDLE NAME:
+            <input type="text" id="profMiddleName" name="MiddleName" class="form-control" placeholder="Enter middle name (optional)" />
+            <br />
+            ROOM:
+            <input type="text" id="profRoom" name="ProfessorRoom" class="form-control" placeholder="Enter professor room" required />
+            <br />
+            <button type="submit" class="btn btn-primary">Add Professor</button>
+        </form>
+    </div>
+
+    <div class="add_subject" id="add_subject" hidden>
+        <h2 class="add_subject_title">Add Subject</h2>
+        <form id="addSubjectForm">
+            SUBJECT CODE:
+            <input type="text" name="SubjectCode" class="form-control" required /><br />
+
+            SUBJECT TITLE:
+            <input type="text" name="SubjectTitle" class="form-control" required /><br />
+
+            UNITS:
+            <input type="number" name="Units" class="form-control" required /><br />
+
+            LEC HOURS:
+            <input type="number" name="LecHours" class="form-control" required /><br />
+
+            LAB HOURS:
+            <input type="number" name="LabHours" class="form-control" required /><br />
+
+            YEAR LEVEL:
+            <input type="number" name="YearLevel" class="form-control" required /><br />
+
+            SEMESTER:
+            <select name="Semester" class="form-control" required>
+                <option value="">-- Select Semester --</option>
+                <option value="1st">1st</option>
+                <option value="2nd">2nd</option>
+            </select><br />
+
+            PROFESSOR:
+            <select name="ProfessorId" class="form-control" required>
+                <option value="">-- Select Professor --</option>
+                @foreach (var prof in ViewBag.Professors as List<Professor>)
+                {
+                    <option value="@prof.ProfessorId">@prof.FirstName @prof.LastName</option>
+                }
+            </select><br />
+
+            COURSE:
+            <select name="CourseId" class="form-control" required>
+                <option value="">-- Select Course --</option>
+                @foreach (var course in ViewBag.Courses as List<Course>)
+                {
+                    <option value="@course.CourseId">@course.CourseName</option>
+                }
+            </select><br />
+
+            PREREQUISITE SUBJECTS:
+            <select name="PrerequisiteIds" multiple class="form-control">
+                @foreach (var sub in ViewBag.AllSubjects as List<Subject>)
+                {
+                    <option value="@sub.SubjectId">@sub.SubjectTitle</option>
+                }
+            </select><br />
+
+            <button type="submit" class="btn btn-primary">Add Subject</button>
+        </form>
+    </div>
+
+    <div class="add_schedule" id="add_schedule" hidden>
+        <h2 class="add_schedule_title">Add Schedule</h2>
+        <form id="addScheduleForm">
+            DAY:
+            <select name="ScheduleDay" class="form-control" required>
+                <option value="">-- Select Day --</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+            </select><br />
+
+            START TIME:
+            <input type="time" name="StartTime" class="form-control" required /><br />
+
+            END TIME:
+            <input type="time" name="EndTime" class="form-control" required /><br />
+
+            SUBJECT:
+            <select name="SubjectId" class="form-control" required>
+                <option value="">-- Select Subject --</option>
+                @foreach (var subject in ViewBag.AllSubjects as List<Subject>)
+                {
+                    <option value="@subject.SubjectId">@subject.SubjectCode - @subject.SubjectTitle</option>
+                }
+            </select><br />
+
+            SECTION:
+            <select name="SectionId" class="form-control" required>
+                <option value="">-- Select Section --</option>
+                @foreach (var sec in ViewBag.Sections as List<Section>)
+                {
+                    <option value="@sec.SectionId">@sec.SectionName</option>
+                }
+            </select><br />
+
+            <button type="submit" class="btn btn-primary">Add Schedule</button>
+        </form>
+    </div>
+
+    <div class="enrollment_management" id="enrollment_management" hidden>
+        <h2 class="enrollment_management_title">Student Enrollment Management</h2>
+
+        <div class="student_enrollment_table">
+            <table id="studentEnrollmentTable" class="enrollment-table">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Year Level</th>
+                        <th>Semester</th>
+                        <th>Status</th>
+                        <th>Subject Code</th>
+                        <th>Subject Title</th>
+                        <th>Units</th>
+                        <th>Professor</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grading_management" id="grading_management" hidden>
+        <h2>Student Grading System</h2>
+
+        <!-- Student Selection -->
+        <div class="student-selection">
+            <h3>Select Student</h3>
+            <select id="studentSelect" class="form-control">
+                <option value="">-- Select Student --</option>
+                @foreach (var student in ViewBag.Students as List<Student>)
+                {
+                    <option value="@student.StudId">@student.FirstName, @student.LastName</option>
+                }
+            </select>
+        </div>
+
+        <!-- Subjects Table -->
+        <div class="subjects-table" id="subjectsTable" style="margin-top: 20px; display: none;">
+            <h3>Subjects for Grading</h3>
+            <table class="grade-table">
+                <thead>
+                    <tr>
+                        <th>Subject Code</th>
+                        <th>Subject Title</th>
+                        <th>Units</th>
+                        <th>Professor</th>
+                        <th>Grade (1.0-5.0)</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectsTableBody">
+                    <!-- Will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+
+    <script src="~/Scripts/jquery/jquery.js"></script>
+    <script src="~/Scripts/jquery/admin.js"></script>
+</body>
+</html>

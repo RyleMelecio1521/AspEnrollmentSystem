@@ -1,0 +1,81 @@
+﻿/* Center the login box on the page */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #e6f2ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.login-container {
+    width: 320px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    margin: 100px auto;
+}
+
+    .login-container h1 {
+        text-align: center;
+        color: #333333;
+        margin-bottom: 20px;
+    }
+
+    .login-container label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 6px;
+        color: #444;
+    }
+
+    .login-container input[type="text"],
+    .login-container input[type="date"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+        font-size: 14px;
+    }
+
+        .login-container input[type="text"]:focus,
+        .login-container input[type="date"]:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.2);
+        }
+
+    .login-container input[type="submit"] {
+        width: 100%;
+        padding: 12px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+        .login-container input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+    .login-container p {
+        font-size: 14px;
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .login-container a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+        .login-container a:hover {
+            text-decoration: underline;
+        }

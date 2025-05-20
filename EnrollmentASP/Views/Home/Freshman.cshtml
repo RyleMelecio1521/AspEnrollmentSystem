@@ -1,0 +1,56 @@
+﻿@{
+    ViewBag.Title = "Freshman";
+    Layout = null; // Remove or set your layout if needed
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+
+    <!-- Link the CSS -->
+    <link rel="stylesheet" href="~/Content/freshman.css" />
+</head>
+<body>
+    <div class="freshman-container">
+        <h1 class="freshman-title">FRESHMAN</h1>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-info">@ViewBag.Message</div>
+        }
+
+        <form method="post" enctype="multipart/form-data" action="@Url.Action("Freshman", "Home")">
+            @Html.AntiForgeryToken()
+
+            SENIOR HIGH SCHOOL:
+            <input type="text" name="senior_high_school" placeholder="Enter your senior high school" /><br /><br />
+
+            STRAND:
+            <select name="strand">
+                <option value="STEM">STEM</option>
+                <option value="ABM">ABM</option>
+                <option value="GAS">GAS</option>
+                <option value="HUMSS">HUMSS</option>
+                <option value="TVL">TVL</option>
+            </select><br /><br />
+
+            YEAR GRADUATED:
+            <input type="text" name="year_graduated" placeholder="Enter your year graduated" /><br /><br />
+
+            GWA:
+            <input type="text" name="gwa" placeholder="Enter your GWA" /><br /><br />
+
+            REPORT CARD:
+            <input type="file" name="report_card" /><br /><br />
+
+            GOOD MORAL CERTIFICATE:
+            <input type="file" name="good_moral_certificate" /><br /><br />
+
+            <input type="submit" value="SUBMIT" />
+        </form>
+    </div>
+</body>
+</html>

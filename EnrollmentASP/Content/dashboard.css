@@ -1,0 +1,258 @@
+﻿.my_screen {
+    display: flex;
+}
+
+.dashboard-container {
+    background-color: white;
+    position: fixed; /* fixed on the left */
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh; /* full height */
+    text-align: center;
+    padding: 20px;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn_dashboard {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: gray;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: center;
+    display: inline-block;
+    width: 80%;
+}
+
+    .btn_dashboard:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+
+.enroll_content {
+    justify-content: center;
+    align-items: center;
+    margin-left: 350px;
+}
+
+.choose-title {
+    text-align: center;
+}
+
+.enroll_content input[type="submit"],
+.enroll_content select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+    .enroll_content input[type="text"]:focus,
+    .enroll_content select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.enroll_content input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+    .enroll_content input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+
+.study_load_btn {
+    justify-content: center;    
+    align-items: center;
+    margin-left: 600px;
+    margin-top: 250px;
+    width: 500px;
+}
+
+.regular_study_load {
+    justify-content: center;
+    align-items: center;
+    margin-left: 250px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+    .regular_study_load input[type="submit"] {
+        text-align: center;
+        width: 50%;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+
+    .regular_study_load input[type="submit"] {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+
+.regular_study_load {
+    justify-content: center;
+    align-items: center;
+    margin-left: 500px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+
+    .regular_study_load input[type="submit"] {
+        text-align: center;
+        width: 50%;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+
+    .regular_study_load input[type="submit"] {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+.regular_study_load_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.regular_study_load table {
+    width: 90%;
+    border-collapse: collapse;
+    text-align: center;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.regular_study_load th,
+.regular_study_load td {
+    border: 1px solid #ccc;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.regular_study_load thead {
+    background-color: #007BFF;
+    color: white;
+}
+
+.regular_study_load tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.regular_study_load tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.custom_study_load {
+    justify-content: center;
+    align-items: center;
+    margin-left: 400px;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+    .custom_study_load input[type="submit"] {
+        text-align: center;
+        width: 50%;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+
+    .custom_study_load input[type="submit"] {
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+.custom_study_load_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.custom_study_load table {
+    width: 90%;
+    border-collapse: collapse;
+    text-align: center;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.custom_study_load th,
+.custom_study_load td {
+    border: 1px solid #ccc;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.custom_study_load thead {
+    background-color: #007BFF;
+    color: white;
+}
+
+
+.custom_study_load tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+
+.custom_study_load tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.grades-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    margin-left: 350px;
+}
+
+    .grades-table th, .grades-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+    }
+
+    .grades-table th {
+        background-color: #f2f2f2;
+    }
+
+    .grades-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+.error {
+    color: red;
+}
