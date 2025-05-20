@@ -159,7 +159,7 @@ namespace EnrollmentASP.Controllers
             return View();
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Signup(
@@ -172,8 +172,8 @@ namespace EnrollmentASP.Controllers
         string email,
         string gender,
         string category)
-            {
-                TempData["SignupData"] = new Dictionary<string, string>
+        {
+            TempData["SignupData"] = new Dictionary<string, string>
             {
                 { "fname", fname },
                 { "lname", lname },
@@ -187,13 +187,13 @@ namespace EnrollmentASP.Controllers
             };
 
             if (!string.IsNullOrEmpty(category) && category.ToLower() == "regular")
-                {
-                    return RedirectToAction("Freshman", "Home");
-                }
-
-                ViewBag.Message = "Failed to redirect. Category: " + category;
-                return View();
+            {
+                return RedirectToAction("Freshman", "Home");
             }
+
+            ViewBag.Message = "Failed to redirect. Category: " + category;
+            return View();
+        }
 
 
         public ActionResult Freshman()
@@ -210,24 +210,24 @@ namespace EnrollmentASP.Controllers
         string gwa,
         HttpPostedFileBase report_card,
         HttpPostedFileBase good_moral_certificate)
+        {
+            var signupData = TempData["SignupData"] as Dictionary<string, string>;
+
+            if (signupData == null)
             {
-                var signupData = TempData["SignupData"] as Dictionary<string, string>;
+                ViewBag.Message = "Signup data missing. Please complete signup first.";
+                return View();
+            }
 
-                if (signupData == null)
+            string connString = "Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123";
+
+            try
+            {
+                using (var conn = new NpgsqlConnection(connString))
                 {
-                    ViewBag.Message = "Signup data missing. Please complete signup first.";
-                    return View();
-                }
+                    conn.Open();
 
-                string connString = "Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123";
-
-                try
-                {
-                    using (var conn = new NpgsqlConnection(connString))
-                    {
-                        conn.Open();
-
-                        string insertStudentSql = @"
+                    string insertStudentSql = @"
                     INSERT INTO student
                     (first_name, last_name, middle_name, dob, contact, address, email, gender, category_id)
                     VALUES
@@ -235,74 +235,74 @@ namespace EnrollmentASP.Controllers
                         (SELECT category_id FROM category WHERE LOWER(category_name) = LOWER(@category) LIMIT 1))
                     RETURNING stud_id;";
 
-                        int studentId;
-                        using (var cmd = new NpgsqlCommand(insertStudentSql, conn))
-                        {
-                            cmd.Parameters.AddWithValue("fname", signupData["fname"]);
-                            cmd.Parameters.AddWithValue("lname", signupData["lname"]);
-                            cmd.Parameters.AddWithValue("mname", string.IsNullOrEmpty(signupData["mname"]) ? (object)DBNull.Value : signupData["mname"]);
-                            cmd.Parameters.AddWithValue("dob", DateTime.Parse(signupData["dob"]));
-                            cmd.Parameters.AddWithValue("contact", signupData["contact"]);
-                            cmd.Parameters.AddWithValue("address", signupData["address"]);
-                            cmd.Parameters.AddWithValue("email", signupData["email"]);
-                            cmd.Parameters.AddWithValue("gender", signupData["gender"]);
-                            cmd.Parameters.AddWithValue("category", signupData["category"]);
+                    int studentId;
+                    using (var cmd = new NpgsqlCommand(insertStudentSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("fname", signupData["fname"]);
+                        cmd.Parameters.AddWithValue("lname", signupData["lname"]);
+                        cmd.Parameters.AddWithValue("mname", string.IsNullOrEmpty(signupData["mname"]) ? (object)DBNull.Value : signupData["mname"]);
+                        cmd.Parameters.AddWithValue("dob", DateTime.Parse(signupData["dob"]));
+                        cmd.Parameters.AddWithValue("contact", signupData["contact"]);
+                        cmd.Parameters.AddWithValue("address", signupData["address"]);
+                        cmd.Parameters.AddWithValue("email", signupData["email"]);
+                        cmd.Parameters.AddWithValue("gender", signupData["gender"]);
+                        cmd.Parameters.AddWithValue("category", signupData["category"]);
 
-                            studentId = (int)cmd.ExecuteScalar();
-                        }
+                        studentId = (int)cmd.ExecuteScalar();
+                    }
 
-                        string reportCardPath = null;
-                        string goodMoralPath = null;
+                    string reportCardPath = null;
+                    string goodMoralPath = null;
 
-                        if (report_card != null)
-                        {
-                            string uploadDir = Server.MapPath("~/Uploads/");
-                            string fileName = Path.GetFileName(report_card.FileName);
-                            string fullPath = Path.Combine(uploadDir, fileName);
-                            report_card.SaveAs(fullPath);
-                            reportCardPath = "/Uploads/" + fileName;
-                        }
+                    if (report_card != null)
+                    {
+                        string uploadDir = Server.MapPath("~/Uploads/");
+                        string fileName = Path.GetFileName(report_card.FileName);
+                        string fullPath = Path.Combine(uploadDir, fileName);
+                        report_card.SaveAs(fullPath);
+                        reportCardPath = "/Uploads/" + fileName;
+                    }
 
-                        if (good_moral_certificate != null)
-                        {
-                            string uploadDir = Server.MapPath("~/Uploads/");
-                            string fileName = Path.GetFileName(good_moral_certificate.FileName);
-                            string fullPath = Path.Combine(uploadDir, fileName);
-                            good_moral_certificate.SaveAs(fullPath);
-                            goodMoralPath = "/Uploads/" + fileName;
-                        }
+                    if (good_moral_certificate != null)
+                    {
+                        string uploadDir = Server.MapPath("~/Uploads/");
+                        string fileName = Path.GetFileName(good_moral_certificate.FileName);
+                        string fullPath = Path.Combine(uploadDir, fileName);
+                        good_moral_certificate.SaveAs(fullPath);
+                        goodMoralPath = "/Uploads/" + fileName;
+                    }
 
-                        string insertAcadSql = @"
+                    string insertAcadSql = @"
                     INSERT INTO academic_history
                     (school_name, year_graduated, strand, gwa, report_card, good_moral_certificate, stud_id)
                     VALUES (@school_name, @year_graduated, @strand, @gwa, @report_card, @good_moral_certificate, @stud_id);";
 
-                        using (var cmd = new NpgsqlCommand(insertAcadSql, conn))
-                        {
-                            cmd.Parameters.AddWithValue("school_name", senior_high_school);
-                            cmd.Parameters.AddWithValue("year_graduated", year_graduated);
-                            cmd.Parameters.AddWithValue("strand", strand);
-                            cmd.Parameters.AddWithValue("gwa", decimal.Parse(gwa));
-                            cmd.Parameters.AddWithValue("report_card", reportCardPath ?? (object)DBNull.Value);
-                            cmd.Parameters.AddWithValue("good_moral_certificate", goodMoralPath ?? (object)DBNull.Value);
-                            cmd.Parameters.AddWithValue("stud_id", studentId);
+                    using (var cmd = new NpgsqlCommand(insertAcadSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("school_name", senior_high_school);
+                        cmd.Parameters.AddWithValue("year_graduated", year_graduated);
+                        cmd.Parameters.AddWithValue("strand", strand);
+                        cmd.Parameters.AddWithValue("gwa", decimal.Parse(gwa));
+                        cmd.Parameters.AddWithValue("report_card", reportCardPath ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("good_moral_certificate", goodMoralPath ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("stud_id", studentId);
 
-                            cmd.ExecuteNonQuery();
-                        }
+                        cmd.ExecuteNonQuery();
+                    }
 
-                        TempData["student_id"] = studentId;
-                        TempData["student"] = signupData;
-                        return RedirectToAction("Success");
+                    TempData["student_id"] = studentId;
+                    TempData["student"] = signupData;
+                    return RedirectToAction("Success");
 
                 }
-                }
-                catch (Exception ex)
-                {
-                    ViewBag.Message = "Error saving data: " + ex.Message;
-                }
-
-                return View();
             }
+            catch (Exception ex)
+            {
+                ViewBag.Message = "Error saving data: " + ex.Message;
+            }
+
+            return View();
+        }
 
         public ActionResult Success()
         {
@@ -587,6 +587,46 @@ namespace EnrollmentASP.Controllers
 
                     using (var trans = conn.BeginTransaction())
                     {
+                        string checkExistingSql = @"
+                    SELECT s.subject_code, s.subject_title
+                    FROM enrollment e
+                    JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
+                    JOIN subject s ON es.subject_id = s.subject_id
+                    WHERE e.stud_id = @studId
+                    AND e.enrollment_yr_level = @yrLevel
+                    AND e.enrollment_semester = @semester
+                    AND es.subject_id IN (" + string.Join(",", request.StudyLoad.Select(s => s.subject_id)) + ")";
+
+                        using (var cmd = new NpgsqlCommand(checkExistingSql, conn, trans))
+                        {
+                            cmd.Parameters.AddWithValue("studId", request.StudentId);
+                            cmd.Parameters.AddWithValue("yrLevel", request.YearLevel);
+                            cmd.Parameters.AddWithValue("semester", request.Semester);
+
+                            var duplicates = new List<string>();
+                            using (var reader = cmd.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    duplicates.Add($"{reader["subject_code"]} - {reader["subject_title"]}");
+                                }
+                            }
+
+                            if (duplicates.Any())
+                            {
+                                trans.Rollback();
+                                return Json(new
+                                {
+                                    success = false,
+                                    message = $"You are already enrolled in these subjects for {request.YearLevel}, {request.Semester}: " +
+                                              string.Join(", ", duplicates)
+                                });
+                            }
+                        }
+
+
+
+
                         // Helper local function to check prerequisites
                         bool HasPassedPrerequisites(int studId, int subjectId)
                         {
@@ -680,15 +720,18 @@ namespace EnrollmentASP.Controllers
 
                                 // Find available section with capacity for this subject
                                 string findSectionQuery = @"
-                            SELECT s.section_id
-                            FROM section s
-                            JOIN schedule sch ON sch.section_id = s.section_id
-                            WHERE sch.subject_id = @subjectId
-                            AND s.section_capacity > (
-                                SELECT COUNT(*) FROM enrollment_subject WHERE section_id = s.section_id
-                            )
-                            LIMIT 1;
-                        ";
+                                    SELECT s.section_id
+                                    FROM section s
+                                    JOIN schedule sch ON sch.section_id = s.section_id
+                                    WHERE sch.subject_id = @subjectId
+                                    AND s.section_capacity > (
+                                        SELECT COUNT(*)
+                                        FROM enrollment_subject es
+                                        JOIN enrollment e ON e.enrollment_id = es.enrollment_id
+                                        WHERE es.section_id = s.section_id
+                                        AND e.enrollment_status = 'Enrolled'
+                                    )
+                                    LIMIT 1;";
 
                                 using (var cmd = new NpgsqlCommand(findSectionQuery, conn, trans))
                                 {
@@ -1096,7 +1139,7 @@ namespace EnrollmentASP.Controllers
                             return Json(new { success = false, message = "Subject already exists for this course." });
                     }
 
-                    
+
                     string insertQuery = @"
                 INSERT INTO subject (subject_code, subject_title, units, lec_hours, lab_hours, year_level, semester, professor_id, course_id)
                 VALUES (@code, @title, @units, @lec, @lab, @year, @sem, @prof, @course)
