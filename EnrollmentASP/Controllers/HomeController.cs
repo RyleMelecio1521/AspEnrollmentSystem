@@ -36,6 +36,8 @@ namespace EnrollmentASP.Controllers
             return View();
         }
 
+
+        //LOGIN LOGIC
         [HttpPost]
         public ActionResult Login(int studentID, DateTime dob)
         {
@@ -94,7 +96,7 @@ namespace EnrollmentASP.Controllers
         }
 
 
-
+        //DASHBOARD PASSED VALUES
         public ActionResult Dashboard()
         {
             var student = Session["Student"] as Student;
@@ -160,6 +162,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //SIGN UP DATA HANDLERS
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Signup(
@@ -200,6 +204,8 @@ namespace EnrollmentASP.Controllers
         {
             return View();
         }
+
+        //FRESHMAN DATA HANDLERS
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -304,6 +310,8 @@ namespace EnrollmentASP.Controllers
             return View();
         }
 
+
+        //SUCCESS DATAS
         public ActionResult Success()
         {
             var studentId = TempData["student_id"];
@@ -347,6 +355,8 @@ namespace EnrollmentASP.Controllers
             return View();
         }
 
+
+        //GETTING THE AVAILABLE COURSES BY COLLEGE LOGIC
         public JsonResult GetCoursesByCollege(int collegeId)
         {
             try
@@ -396,6 +406,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING THE STUDY LOAD
         public JsonResult GetStudyLoad(int yearLevel, string semester, int courseId)
         {
             var studyLoad = new List<object>();
@@ -450,6 +462,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING THE CUSTOMIZED STUDY LOAD
         public JsonResult GetCustomStudyLoad(int yearLevel, string semester, int courseId)
         {
             var customStudyLoad = new List<object>();
@@ -553,7 +567,7 @@ namespace EnrollmentASP.Controllers
 
 
 
-
+        //ENROLLING THE STUDENT
         [HttpPost]
         public JsonResult EnrollStudent(EnrollmentRequest request)
         {
@@ -820,6 +834,8 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+        //ADMIN INTERFACE AND LOGICS
         public ActionResult Admin()
         {
 
@@ -963,6 +979,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //ADD COLLEGE LOGIC
         [HttpPost]
         public JsonResult AddCollege(CollegeRequest request)
         {
@@ -1006,6 +1024,8 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+        //ADD COURSE LOGIC
         [HttpPost]
         public JsonResult AddCourse(CourseRequest request)
         {
@@ -1050,6 +1070,11 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+
+
+        //ADD PROFESSOR LOGIC
         [HttpPost]
         public JsonResult AddProfessor(ProfessorRequest request)
         {
@@ -1113,6 +1138,11 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+
+
+        //ADD SUBJECT LOGIC
         [HttpPost]
         public JsonResult AddSubject(AddSubjectRequest request)
         {
@@ -1183,6 +1213,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //ADD SCHEDULE LOGIC
         [HttpPost]
         public JsonResult AddSchedule(AddScheduleRequest request)
         {
@@ -1251,6 +1283,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING ALL STUDENT ENROLLMENTS
         [HttpGet]
         public JsonResult GetAllStudentEnrollments()
         {
@@ -1333,6 +1367,8 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+        //UPDATE ENROLLMENT STATUS
         [HttpPost]
         public JsonResult UpdateEnrollmentStatus(int studentId, int enrollmentId, string newStatus)
         {
@@ -1512,6 +1548,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING THE ENROLLMENT TYPE
         [HttpGet]
         public JsonResult GetEnrollmentType(int enrollmentId)
         {
@@ -1541,6 +1579,9 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+        //GETTING THE AVAILABLE SECTIONS
         [HttpGet]
         public JsonResult GetAvailableSections()
         {
@@ -1573,6 +1614,9 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+        //CREATING CUSTOM SECTIONS
         [HttpPost]
         public JsonResult CreateCustomSection(string sectionName, int studentId)
         {
@@ -1604,6 +1648,9 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+        //UPDATES THE ENROLLMENT WITH SECTION LOGIC
         [HttpPost]
         public JsonResult UpdateEnrollmentWithSection(int enrollmentId, int studentId, string newStatus, int? sectionId)
         {
@@ -1655,6 +1702,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING THE STUDENT SUBJECTS
         [HttpGet]
         public JsonResult GetStudentSubjects(int studentId)
         {
@@ -1738,6 +1787,9 @@ namespace EnrollmentASP.Controllers
             return Json(subjects, JsonRequestBehavior.AllowGet);
         }
 
+
+
+        //SAVING THE GRADES LOGIC
         [HttpPost]
         public JsonResult SaveGrade(int stud_id, int subject_id, double grade)
         {
@@ -1826,6 +1878,10 @@ namespace EnrollmentASP.Controllers
             return "Invalid Grade";
         }
 
+
+
+
+        //GETTING THE STUDENT GRADES IN DASHBOARD
         [HttpGet]
         public JsonResult GetStudentGrades(int studentId)
         {
@@ -1891,6 +1947,9 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+
+        //GETTING ALL THE SECTION
         [HttpGet]
         public JsonResult GetAllSections()
         {
@@ -1922,6 +1981,8 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+        //GETTING THE STUDENT IN EACH SECTION
         [HttpGet]
         public JsonResult GetStudentsInSection(int sectionId)
         {
@@ -1964,6 +2025,9 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+
+        //REMOVING THE STUDENT FROM A SECTION
         [HttpPost]
         public JsonResult RemoveStudentFromSection(int studentId, int sectionId)
         {
@@ -2001,6 +2065,8 @@ namespace EnrollmentASP.Controllers
         }
 
 
+
+        //GETTING THE STUDENT COR
         [HttpGet]
         public JsonResult GetStudentCOR(int studentId)
         {
@@ -2067,6 +2133,7 @@ namespace EnrollmentASP.Controllers
         }
 
 
+        //GETTING ENROLLMENT STATISTICS
         [HttpGet]
         public JsonResult GetEnrollmentStatistics()
         {

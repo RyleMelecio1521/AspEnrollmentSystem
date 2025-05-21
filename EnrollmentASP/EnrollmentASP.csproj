@@ -247,6 +247,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\dashboard.css" />
     <Content Include="Content\freshman.css" />
+    <Content Include="Content\images\background.jpg" />
     <Content Include="Content\login.css" />
     <Content Include="Content\signup.css" />
     <Content Include="Content\success.css" />

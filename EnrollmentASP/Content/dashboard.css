@@ -1,51 +1,77 @@
-﻿.my_screen {
+﻿body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('/Content/images/background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.my_screen {
     display: flex;
 }
 
 .dashboard-container {
-    background-color: white;
+    background-color: #d9e4f5; /* light grayish-blue */
+    color: #222;
     position: fixed; /* fixed on the left */
     top: 0;
     left: 0;
     width: 250px;
-    height: 100vh; /* full height */
+    height: 100vh;
     text-align: center;
     padding: 20px;
     box-shadow: 2px 0 5px rgba(0,0,0,0.1);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* Dashboard buttons design */
 .btn_dashboard {
     padding: 12px;
     border: none;
     border-radius: 6px;
-    background-color: gray;
+    background: linear-gradient(90deg, #4a90e2, #357ABD);
+    color: white;
     font-size: 16px;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
     text-align: center;
     display: inline-block;
-    width: 80%;
+    width: 80%; /* kept as is */
+    box-shadow: 0 4px 10px rgba(53, 122, 189, 0.4);
 }
 
     .btn_dashboard:hover {
-        background-color: #0056b3;
+        background: linear-gradient(90deg, #357ABD, #2a5f9e);
+        box-shadow: 0 6px 18px rgba(41, 95, 158, 0.6);
         color: white;
     }
 
 .enroll_content {
-    justify-content: center;
-    align-items: center;
-    margin-left: 350px;
+    background-color: #ffffffdd; /* white with slight transparency */
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    margin-left: 300px; /* keep your existing margin */
+    flex-direction: column;
+    gap: 20px; /* space between inputs */
+    color: #222;
+    margin-top: 10px;
 }
 
 .choose-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #357ABD;
+    margin-bottom: 20px;
     text-align: center;
 }
 
 .enroll_content input[type="submit"],
 .enroll_content select {
-    width: 100%;
+    width: 100%; /* fixed width */
     padding: 12px;
     margin-top: 8px;
     margin-bottom: 15px;
@@ -61,84 +87,62 @@
         box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
     }
 
-.enroll_content input[type="submit"] {
-    background-color: #4CAF50;
+/* Submit buttons styling - keep widths/margins, improve colors and effects */
+.enroll_content input[type="submit"],
+.regular_study_load input[type="submit"],
+.custom_study_load input[type="submit"] {
+    background: linear-gradient(90deg, #4CAF50, #388E3C);
     color: white;
     border: none;
     cursor: pointer;
     font-size: 16px;
+    font-weight: 600;
+    padding: 12px; /* keep padding as is */
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(56, 142, 60, 0.4);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
-    .enroll_content input[type="submit"]:hover {
-        background-color: #45a049;
+    .enroll_content input[type="submit"]:hover,
+    .regular_study_load input[type="submit"]:hover,
+    .custom_study_load input[type="submit"]:hover {
+        background: linear-gradient(90deg, #388E3C, #2E7D32);
+        box-shadow: 0 6px 20px rgba(46, 125, 50, 0.6);
     }
 
 .study_load_btn {
-    justify-content: center;    
+    justify-content: center;
     align-items: center;
-    margin-left: 600px;
-    margin-top: 250px;
+    margin-left: 400px;
     width: 500px;
 }
 
 .regular_study_load {
     justify-content: center;
     align-items: center;
-    margin-left: 250px;
+    margin-left: 400px;
     text-align: center;
     margin-bottom: 40px;
 }
-    .regular_study_load input[type="submit"] {
-        text-align: center;
-        width: 50%;
-        padding: 12px;
-        margin-top: 15px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-    }
-
-    .regular_study_load input[type="submit"] {
-        background-color: #4CAF50;
-        color: white;
-        border: none;
-        cursor: pointer;
-        font-size: 16px;
-    }
-
-
-.regular_study_load {
-    justify-content: center;
-    align-items: center;
-    margin-left: 500px;
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-
-    .regular_study_load input[type="submit"] {
-        text-align: center;
-        width: 50%;
-        padding: 12px;
-        margin-top: 15px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-    }
-
-    .regular_study_load input[type="submit"] {
-        background-color: #4CAF50;
-        color: white;
-        border: none;
-        cursor: pointer;
-        font-size: 16px;
-    }
 
 .regular_study_load_title {
     font-size: 24px;
     font-weight: bold;
     margin-bottom: 20px;
-    text-align: center;
+}
+
+#btn_study_load {
+    margin-top: 20px;
+    padding: 12px 32px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 50%; /* You can adjust the width as needed */
+    transition: background-color 0.3s ease;
 }
 
 .regular_study_load table {
@@ -147,6 +151,7 @@
     text-align: center;
     background-color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
 }
 
 .regular_study_load th,
@@ -177,24 +182,6 @@
     margin-bottom: 40px;
 }
 
-    .custom_study_load input[type="submit"] {
-        text-align: center;
-        width: 50%;
-        padding: 12px;
-        margin-top: 15px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        box-sizing: border-box;
-    }
-
-    .custom_study_load input[type="submit"] {
-        background-color: #4CAF50;
-        color: white;
-        border: none;
-        cursor: pointer;
-        font-size: 16px;
-    }
-
 .custom_study_load_title {
     font-size: 24px;
     font-weight: bold;
@@ -222,39 +209,81 @@
     color: white;
 }
 
-
 .custom_study_load tbody tr:nth-child(even) {
     background-color: #f9f9f9;
 }
-
 
 .custom_study_load tbody tr:hover {
     background-color: #f1f1f1;
 }
 
+.view_grades {
+    margin-left: 300px;
+    margin-top: 20px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+    max-height: 600px; /* Set the max height you want */
+    overflow-y: auto; /* Enable vertical scrollbar if content overflows */
+    overflow-x: hidden; /* Prevent horizontal scrollbar */
+}
+
+    .view_grades > h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #357ABD;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+/* Grades table styling */
 .grades-table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 20px;
-    margin-left: 350px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
-    .grades-table th, .grades-table td {
-        border: 1px solid #ddd;
-        padding: 8px;
-        text-align: left;
+    .grades-table th,
+    .grades-table td {
+        border: 1px solid #ccc;
+        padding: 12px 15px;
+        font-size: 15px;
+        text-align: center; /* center align text */
     }
 
-    .grades-table th {
-        background-color: #f2f2f2;
+    .grades-table thead th {
+        background-color: #007BFF;
+        color: white;
+        font-weight: 600;
     }
 
-    .grades-table tr:nth-child(even) {
+    .grades-table tbody tr:nth-child(even) {
         background-color: #f9f9f9;
     }
 
-.error {
+    .grades-table tbody tr:hover {
+        background-color: #f1f1f1;
+    }
+
+/* For semester subheadings in your JS-generated HTML */
+.view_grades h2 {
+    color: #357ABD;
+    margin-top: 40px;
+    margin-bottom: 15px;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Error message styling */
+.view_grades .error {
     color: red;
+    text-align: center;
+    font-weight: 600;
+    margin-top: 20px;
 }
 
 .view_cor {
