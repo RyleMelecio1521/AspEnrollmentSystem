@@ -1,4 +1,14 @@
-﻿let fetchedStudyLoad = [];
+﻿document.addEventListener('DOMContentLoaded', function () {
+    const student = {
+        FirstName: document.querySelector('h1').textContent.replace('Welcome, ', '').split(' ')[0],
+        LastName: document.querySelector('h1').textContent.replace('Welcome, ', '').split(' ')[1],
+        StudId: document.getElementById('studentId').value
+    };
+    sessionStorage.setItem('student', JSON.stringify(student));
+});
+
+
+let fetchedStudyLoad = [];
 let enrollmentData = {};
 
 document.getElementById("button_enroll").addEventListener("click", function () {
@@ -434,3 +444,79 @@ function loadStudentGrades() {
             gradesContainer.innerHTML = `<p class="error">Error loading grades: ${error.message}</p>`;
         });
 }
+
+document.getElementById("button_cor").addEventListener("click", function () {
+    console.log("HELLO COR");
+    // Hide other sections
+    document.getElementById("enroll_content").hidden = true;
+    document.getElementById("study_load_btn").hidden = true;
+    document.getElementById("regular_study_load").hidden = true;
+    document.getElementById("custom_study_load").hidden = true;
+    document.getElementById("view_grades").hidden = true;
+
+    // Show COR section
+    const corDiv = document.getElementById("view_cor");
+    corDiv.hidden = false;
+
+
+    const student = JSON.parse(sessionStorage.getItem("student"));
+    const studId = student.StudId;
+    console.log(`[DEBUG] Fetching COR for Student ID: ${studId}`);
+
+    fetch(`/Home/GetStudentCOR?studentId=${studId}`)
+        .then(response => {
+            if (!response.ok) throw new Error("Failed to load COR data.");
+            return response.json();
+        })
+        .then(data => {
+            console.log("[DEBUG] COR data received:", data);
+
+            const container = document.getElementById("cor_container");
+            if (data.error) {
+                container.innerHTML = `<p style="color:red;">${data.error}</p>`;
+                return;
+            }
+
+            if (data.length === 0) {
+                container.innerHTML = "<p>No enrolled subjects found.</p>";
+                return;
+            }
+
+            container.innerHTML = `
+                <table border="1" cellpadding="5" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Subject Code</th>
+                            <th>Title</th>
+                            <th>Units</th>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Professor</th>
+                            <th>Room</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.map(subject => `
+                            <tr>
+                                <td>${subject.SubjectCode}</td>
+                                <td>${subject.SubjectTitle}</td>
+                                <td>${subject.Units}</td>
+                                <td>${subject.Day}</td>
+                                <td>${subject.StartTime} - ${subject.EndTime}</td>
+                                <td>${subject.Professor}</td>
+                                <td>${subject.ProfessorRoom}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        })
+        .catch(error => {
+            console.error("[ERROR] Failed to load COR:", error);
+            document.getElementById("cor_container").innerHTML = `<p style="color:red;">Error loading COR.</p>`;
+        });
+
+});
+
+
+

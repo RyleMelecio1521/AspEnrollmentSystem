@@ -563,12 +563,12 @@ namespace EnrollmentASP.Controllers
             }
 
             var yearLevelMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        { "1", "1st Year" },
-        { "2", "2nd Year" },
-        { "3", "3rd Year" },
-        { "4", "4th Year" }
-    };
+            {
+                { "1", "1st Year" },
+                { "2", "2nd Year" },
+                { "3", "3rd Year" },
+                { "4", "4th Year" }
+            };
 
             string yearLevelKey = request.YearLevel?.ToString();
 
@@ -718,20 +718,19 @@ namespace EnrollmentASP.Controllers
                                     });
                                 }
 
-                                // Find available section with capacity for this subject
                                 string findSectionQuery = @"
-                                    SELECT s.section_id
-                                    FROM section s
-                                    JOIN schedule sch ON sch.section_id = s.section_id
-                                    WHERE sch.subject_id = @subjectId
-                                    AND s.section_capacity > (
-                                        SELECT COUNT(*)
-                                        FROM enrollment_subject es
-                                        JOIN enrollment e ON e.enrollment_id = es.enrollment_id
-                                        WHERE es.section_id = s.section_id
-                                        AND e.enrollment_status = 'Enrolled'
-                                    )
-                                    LIMIT 1;";
+                                SELECT s.section_id
+                                FROM section s
+                                JOIN schedule sch ON sch.section_id = s.section_id
+                                WHERE sch.subject_id = @subjectId
+                                AND s.section_capacity > (
+                                    SELECT COUNT(DISTINCT e.stud_id)
+                                    FROM enrollment_subject es
+                                    JOIN enrollment e ON e.enrollment_id = es.enrollment_id
+                                    WHERE es.section_id = s.section_id
+                                    AND e.enrollment_status = 'Enrolled'
+                                )
+                                LIMIT 1;";
 
                                 using (var cmd = new NpgsqlCommand(findSectionQuery, conn, trans))
                                 {
@@ -1891,6 +1890,181 @@ namespace EnrollmentASP.Controllers
             }
         }
 
+
+        [HttpGet]
+        public JsonResult GetAllSections()
+        {
+            try
+            {
+                var sections = new List<Section>();
+                using (var conn = new NpgsqlConnection("Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123"))
+                {
+                    conn.Open();
+                    string query = "SELECT section_id, section_name FROM section ORDER BY section_name";
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            sections.Add(new Section
+                            {
+                                SectionId = reader.GetInt32(0),
+                                SectionName = reader.GetString(1)
+                            });
+                        }
+                    }
+                }
+                return Json(sections, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public JsonResult GetStudentsInSection(int sectionId)
+        {
+            try
+            {
+                var students = new List<object>();
+                using (var conn = new NpgsqlConnection("Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123"))
+                {
+                    conn.Open();
+                    string query = @"
+                SELECT DISTINCT s.stud_id, s.first_name, s.last_name
+                FROM student s
+                JOIN enrollment e ON s.stud_id = e.stud_id
+                JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
+                WHERE es.section_id = @sectionId
+                ORDER BY s.last_name, s.first_name";
+
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("sectionId", sectionId);
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                students.Add(new
+                                {
+                                    StudentId = reader.GetInt32(0),
+                                    FirstName = reader.GetString(1),
+                                    LastName = reader.GetString(2)
+                                });
+                            }
+                        }
+                    }
+                }
+                return Json(students, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RemoveStudentFromSection(int studentId, int sectionId)
+        {
+            try
+            {
+                using (var conn = new NpgsqlConnection("Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123"))
+                {
+                    conn.Open();
+                    string query = @"
+                DELETE FROM enrollment_subject
+                WHERE enrollment_id IN (
+                    SELECT e.enrollment_id
+                    FROM enrollment e
+                    JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
+                    WHERE e.stud_id = @studentId AND es.section_id = @sectionId
+                )";
+
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("studentId", studentId);
+                        cmd.Parameters.AddWithValue("sectionId", sectionId);
+                        int rowsAffected = cmd.ExecuteNonQuery();
+                        return Json(new
+                        {
+                            success = rowsAffected > 0,
+                            count = rowsAffected
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        [HttpGet]
+        public JsonResult GetStudentCOR(int studentId)
+        {
+            try
+            {
+                System.Diagnostics.Debug.WriteLine($"[DEBUG] GetStudentCOR called for studentId: {studentId}");
+
+                var corData = new List<object>();
+
+                using (var conn = new NpgsqlConnection("Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123"))
+                {
+                    conn.Open();
+
+                    string query = @"
+                SELECT 
+                    s.subject_code,
+                    s.subject_title,
+                    s.units,
+                    p.first_name || ' ' || p.last_name AS professor,
+                    p.professor_room,
+                    sch.schedule_day,
+                    TO_CHAR(sch.start_time, 'HH24:MI') AS start_time,
+                    TO_CHAR(sch.end_time, 'HH24:MI') AS end_time
+                FROM enrollment_subject es
+                JOIN enrollment e ON es.enrollment_id = e.enrollment_id
+                JOIN subject s ON es.subject_id = s.subject_id
+                JOIN professor p ON s.professor_id = p.professor_id
+                JOIN schedule sch ON s.subject_id = sch.subject_id
+                WHERE e.stud_id = @studentId
+            ";
+
+                    using (var cmd = new NpgsqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@studentId", studentId);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                corData.Add(new
+                                {
+                                    SubjectCode = reader["subject_code"].ToString(),
+                                    SubjectTitle = reader["subject_title"].ToString(),
+                                    Units = Convert.ToInt32(reader["units"]),
+                                    Professor = reader["professor"].ToString(),
+                                    ProfessorRoom = reader["professor_room"].ToString(),
+                                    Day = reader["schedule_day"].ToString(),
+                                    StartTime = reader["start_time"].ToString(),
+                                    EndTime = reader["end_time"].ToString()
+                                });
+                            }
+                        }
+                    }
+
+                }
+                System.Diagnostics.Debug.WriteLine($"[DEBUG] COR Entries Found: {corData.Count}");
+                return Json(corData, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ERROR] Failed to get COR data: {ex.Message}");
+                return Json(new { error = "An error occurred while retrieving COR data." }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
 
     }

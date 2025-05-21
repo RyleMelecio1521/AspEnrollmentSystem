@@ -642,44 +642,120 @@
                 }
             });
     }
-});
 
-
-$(document).ready(function () {
-    $('#button_grades').click(function () {
-        var studentId = $('#studentId').val();
-
-        console.log("HELLO");
-
-        $.ajax({
-            url: '/Home/GetGrades',
-            method: 'GET',
-            data: { studId: studentId },
-            success: function (grades) {
-                var tbody = $('#grades_table tbody');
-                tbody.empty();
-
-                if (grades.length === 0) {
-                    tbody.append('<tr><td colspan="5">No grades available.</td></tr>');
-                } else {
-                    grades.forEach(function (grade) {
-                        tbody.append(
-                            '<tr>' +
-                            '<td>' + grade.SubjectCode + '</td>' +
-                            '<td>' + grade.SubjectTitle + '</td>' +
-                            '<td>' + grade.Semester + '</td>' +
-                            '<td>' + grade.Grade + '</td>' +
-                            '<td>' + grade.Remarks + '</td>' +
-                            '</tr>'
-                        );
-                    });
-                }
-
-                $('#view_grades').show(); // Show the grades div
-            },
-            error: function () {
-                alert('Failed to load grades.');
-            }
-        });
+    document.getElementById("button_manage_sections").addEventListener("click", function () {
+        hideAllAdminSections();
+        document.getElementById("section_management").hidden = false;
+        loadAllSections();
     });
+
+    function loadAllSections() {
+        fetch('/Home/GetAllSections')
+            .then(response => response.json())
+            .then(sections => {
+                const sectionList = document.getElementById('sectionList');
+                sectionList.innerHTML = '';
+
+                sections.forEach(section => {
+                    const sectionItem = document.createElement('a');
+                    sectionItem.href = '#';
+                    sectionItem.className = 'list-group-item section-item';
+                    sectionItem.dataset.sectionid = section.SectionId;
+                    sectionItem.textContent = section.SectionName;
+                    sectionItem.addEventListener('click', function () {
+                        loadStudentsInSection(section.SectionId);
+                    });
+                    sectionList.appendChild(sectionItem);
+                });
+            })
+            .catch(error => console.error('Error loading sections:', error));
+    }
+
+    function loadStudentsInSection(sectionId) {
+        $('#studentList').empty();
+        $('#studentTable').hide();
+
+        fetch(`/Home/GetStudentsInSection?sectionId=${sectionId}`)
+            .then(response => response.json())
+            .then(students => {
+                if (students.length > 0) {
+                    const studentList = document.getElementById('studentList');
+                    students.forEach(student => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                        <td>${student.StudentId}</td>
+                        <td>${student.LastName}, ${student.FirstName}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm remove-student" 
+                                    data-studentid="${student.StudentId}"
+                                    data-sectionid="${sectionId}">
+                                Remove All Enrollments
+                            </button>
+                        </td>
+                    `;
+                        studentList.appendChild(row);
+                    });
+                    $('#studentTable').show();
+                } else {
+                    document.getElementById('studentListContainer').innerHTML =
+                        '<p class="text-muted">No students in this section</p>';
+                }
+            })
+            .catch(error => console.error('Error loading students:', error));
+    }
+
+    // Handle remove student button clicks
+    document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('remove-student')) {
+            const studentId = e.target.dataset.studentid;
+            const sectionId = e.target.dataset.sectionid;
+            const row = e.target.closest('tr');
+
+            if (confirm(`Are you sure you want to remove ALL enrollments for student ${studentId} from this section?`)) {
+                fetch('/Home/RemoveStudentFromSection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        studentId: studentId,
+                        sectionId: sectionId
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert(`Successfully removed ${data.count} enrollments for student ${studentId}`);
+                            row.style.transition = 'opacity 0.3s';
+                            row.style.opacity = '0';
+                            setTimeout(() => {
+                                row.remove();
+                                // If no more students, show message
+                                if ($('#studentList tr').length === 0) {
+                                    $('#studentTable').hide();
+                                    $('#studentListContainer').html('<p class="text-muted">No students in this section</p>');
+                                }
+                            }, 300);
+                        } else {
+                            alert('Error: ' + (data.message || "Failed to remove student"));
+                        }
+                    })
+                    .catch(error => console.error('Error removing student:', error));
+            }
+        }
+    });
+
+    // Add this to your hideAllAdminSections function
+    function hideAllAdminSections() {
+        document.getElementById("add_college").hidden = true;
+        document.getElementById("add_course").hidden = true;
+        document.getElementById("add_professor").hidden = true;
+        document.getElementById("add_subject").hidden = true;
+        document.getElementById("add_schedule").hidden = true;
+        document.getElementById("enrollment_management").hidden = true;
+        document.getElementById("grading_management").hidden = true;
+        document.getElementById("section_management").hidden = true;
+    }
+
+
 });

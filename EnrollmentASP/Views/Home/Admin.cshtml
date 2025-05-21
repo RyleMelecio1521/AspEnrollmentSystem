@@ -22,6 +22,7 @@
         <input class="btn_admin" type="submit" id="button_add_schedule" value="ADD SCHEDULE" /><br /><br />
         <input class="btn_admin" type="submit" id="button_enroll_student" value="MANAGE ENROLLMENTS" /><br /><br />
         <input class="btn_admin" type="submit" id="button_grade_students" value="MANAGE GRADES" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_manage_sections" value="MANAGE SECTIONS" /><br /><br />
     </div>
 
     <div class="add_college" id="add_college" hidden>
@@ -232,6 +233,38 @@
         </div>
     </div>
 
+
+    <div class="section_management" id="section_management" hidden>
+        <h2 class="section_management_title">Section Management</h2>
+
+        <div class="row">
+            <div class="col-md-4">
+                <h3>Sections</h3>
+                <div class="list-group" id="sectionList">
+                    <!-- Sections will be loaded here -->
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <h3>Students in Section</h3>
+                <div id="studentListContainer">
+                    <p class="text-muted">Select a section to view students</p>
+                    <table class="table table-striped" id="studentTable" style="display:none;">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentList">
+                            <!-- Students will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
     <script src="~/Scripts/jquery/jquery.js"></script>

@@ -256,3 +256,9 @@
 .error {
     color: red;
 }
+
+.view_cor {
+    justify-content: center;
+    align-items: center;
+    margin-left: 350px;
+}
