@@ -224,6 +224,7 @@
     <Compile Include="Models\DashboardViewModel.cs" />
     <Compile Include="Models\Enrollment.cs" />
     <Compile Include="Models\EnrollmentRequest.cs" />
+    <Compile Include="Models\EnrollmentStatistics.cs" />
     <Compile Include="Models\EnrollmentSubject.cs" />
     <Compile Include="Models\EnrollmentType.cs" />
     <Compile Include="Models\EnrollStudentRequest.cs" />

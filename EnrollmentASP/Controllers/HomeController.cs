@@ -2067,5 +2067,86 @@ namespace EnrollmentASP.Controllers
         }
 
 
+        [HttpGet]
+        public JsonResult GetEnrollmentStatistics()
+        {
+            try
+            {
+                using (var conn = new NpgsqlConnection("Host=localhost;Port=5432;Database=ASPEnrollmentSystem;Username=postgres;Password=123"))
+                {
+                    conn.Open();
+
+                    // 1. Total Enrolled Students
+                    string totalQuery = "SELECT COUNT(*) FROM enrollment WHERE enrollment_status = 'Enrolled'";
+                    var totalCmd = new NpgsqlCommand(totalQuery, conn);
+                    int totalEnrolled = Convert.ToInt32(totalCmd.ExecuteScalar());
+
+                    // 2. Enrolled by College
+                    string collegeQuery = @"
+                SELECT c.college_name, COUNT(e.enrollment_id) AS enrolled_count
+                FROM enrollment e
+                JOIN college c ON e.college_id = c.college_id
+                WHERE e.enrollment_status = 'Enrolled'
+                GROUP BY c.college_name";
+
+                    var enrolledByCollege = new List<object>();
+                    using (var collegeCmd = new NpgsqlCommand(collegeQuery, conn))
+                    using (var reader = collegeCmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            enrolledByCollege.Add(new
+                            {
+                                CollegeName = reader["college_name"].ToString(),
+                                Count = Convert.ToInt32(reader["enrolled_count"])
+                            });
+                        }
+                    }
+
+                    // 3. Enrolled by Course (using subject -> course relationship)
+                    var enrolledByCourse = new List<object>();
+
+                    string courseQuery = @"
+                        SELECT
+                            co.course_name,
+                            COUNT(DISTINCT e.enrollment_id) AS enrolled_count
+                        FROM enrollment_subject es
+                        JOIN enrollment e ON es.enrollment_id = e.enrollment_id
+                        JOIN subject s ON es.subject_id = s.subject_id
+                        JOIN course co ON s.course_id = co.course_id
+                        WHERE e.enrollment_status = 'Enrolled'
+                        GROUP BY co.course_name
+                        ORDER BY enrolled_count DESC
+                    ";
+
+                    using (var courseCmd = new NpgsqlCommand(courseQuery, conn))
+                    using (var reader = courseCmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            enrolledByCourse.Add(new
+                            {
+                                CourseName = reader["course_name"].ToString(),
+                                Count = Convert.ToInt32(reader["enrolled_count"])
+                            });
+                        }
+                    }
+
+                    return Json(new
+                    {
+                        TotalEnrolled = totalEnrolled,
+                        EnrolledByCollege = enrolledByCollege,
+                        EnrolledByCourse = enrolledByCourse
+                    }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ERROR] Failed to get statistics: {ex.Message}");
+                return Json(new { error = "An error occurred while retrieving statistics: " + ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+
     }
 }

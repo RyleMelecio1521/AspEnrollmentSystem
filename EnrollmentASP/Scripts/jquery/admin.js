@@ -759,3 +759,70 @@
 
 
 });
+
+
+document.getElementById("button_statistics").addEventListener("click", function () {
+    document.getElementById("statistics").hidden = false;
+
+    // Hide other forms
+    document.getElementById("add_schedule").hidden = true;
+    document.getElementById("add_college").hidden = true;
+    document.getElementById("add_course").hidden = true;
+    document.getElementById("add_professor").hidden = true;
+    document.getElementById("add_subject").hidden = true;
+
+    console.log("STATISTICS WAS PRESSED");
+
+    // Fetch statistics from controller
+    fetch("/Home/GetEnrollmentStatistics")
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Network response was not OK");
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("Enrollment Statistics:", data);
+
+            const statsDiv = document.getElementById("statistics");
+
+            // Create enrolled by college badges
+            const collegeHTML = data.EnrolledByCollege.map(college => `
+                <div class="stat-item">${college.CollegeName}: ${college.Count}</div>
+            `).join('');
+
+            // Create enrolled by course badges or fallback
+            let courseHTML = "<p>Not available.</p>";
+            if (Array.isArray(data.EnrolledByCourse) && data.EnrolledByCourse.length > 0) {
+                courseHTML = data.EnrolledByCourse.map(course => `
+                    <div class="stat-item">${course.CourseName}: ${course.Count}</div>
+                `).join('');
+            }
+
+            // Set the full inner HTML with circle and badges
+            statsDiv.innerHTML = `
+                <div class="stat-circle">
+                    <div class="stat-number">${data.TotalEnrolled}</div>
+                    <div class="stat-label">Total Enrolled</div>
+                </div>
+
+                <div class="stat-group">
+                    <h3>Enrolled Students by College</h3>
+                    <div class="stat-list">
+                        ${collegeHTML}
+                    </div>
+                </div>
+
+                <div class="stat-group">
+                    <h3>Enrolled Students by Course</h3>
+                    <div class="stat-list">
+                        ${courseHTML}
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error("Error fetching statistics:", error);
+            document.getElementById("statistics").innerHTML = "<p style='color:red;'>An error occurred while loading statistics.</p>";
+        });
+});
