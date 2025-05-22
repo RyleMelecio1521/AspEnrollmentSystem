@@ -428,12 +428,50 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                 {
                     conn.Open();
 
+                    // Check for duplicate enrolled subjects
+                    string checkExistingSql = @"
+                SELECT s.subject_code, s.subject_title
+                FROM enrollment e
+                JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
+                JOIN subject s ON es.subject_id = s.subject_id
+                WHERE e.student_id = @studentId
+                AND e.enrollment_yr_level = @yearLevel
+                AND e.enrollment_semester = @semester
+                AND es.subject_id = ANY(@subjectIds)";
+
+                    var duplicateSubjects = new List<string>();
+                    using (var cmd = new NpgsqlCommand(checkExistingSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("studentId", studentId);
+                        cmd.Parameters.AddWithValue("yearLevel", enrollmentDto.yearLevel);
+                        cmd.Parameters.AddWithValue("semester", enrollmentDto.semester);
+                        cmd.Parameters.AddWithValue("subjectIds", enrollmentDto.subjects.Select(s => s.subjectId).ToArray());
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string code = reader.GetString(0);
+                                string title = reader.GetString(1);
+                                duplicateSubjects.Add($"{code} - {title}");
+                            }
+                        }
+                    }
+
+                    if (duplicateSubjects.Any())
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "The following subjects are already enrolled:\n" + string.Join("\n", duplicateSubjects)
+                        });
+                    }
+
                     // Begin transaction
                     using (var transaction = conn.BeginTransaction())
                     {
                         try
                         {
-
                             int enrollmentId;
                             string insertEnrollmentSql = @"
                         INSERT INTO enrollment 
@@ -451,13 +489,63 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                 enrollmentId = Convert.ToInt32(cmd.ExecuteScalar());
                             }
 
-
-                            string insertEnrollmentSubjectSql = @"
-                        INSERT INTO enrollment_subject (enrollment_id, subject_id, schedule_id)
-                        VALUES (@enrollmentId, @subjectId, @scheduleId)";
-
                             foreach (var sub in enrollmentDto.subjects)
                             {
+                                // Check prerequisites
+                                string prereqSql = @"
+                            SELECT p.prerequisite_id, s.subject_code, s.subject_title
+                            FROM prerequisite p
+                            JOIN subject s ON p.prerequisite_id = s.subject_id
+                            WHERE p.subject_id = @subjectId";
+
+                                using (var prereqCmd = new NpgsqlCommand(prereqSql, conn, transaction))
+                                {
+                                    prereqCmd.Parameters.AddWithValue("subjectId", sub.subjectId);
+                                    using (var reader = prereqCmd.ExecuteReader())
+                                    {
+                                        while (reader.Read())
+                                        {
+                                            int prereqId = reader.GetInt32(0);
+                                            string prereqCode = reader.GetString(1);
+                                            string prereqTitle = reader.GetString(2);
+
+                                            // Check if the student passed the prerequisite
+                                            string gradeSql = @"
+                                        SELECT final_grade, grade_remarks
+                                        FROM grade g
+                                        JOIN enrollment e ON g.enrollment_id = e.enrollment_id
+                                        WHERE e.student_id = @studentId AND g.subject_id = @prereqId
+                                        LIMIT 1";
+
+                                            using (var gradeCmd = new NpgsqlCommand(gradeSql, conn, transaction))
+                                            {
+                                                gradeCmd.Parameters.AddWithValue("studentId", studentId);
+                                                gradeCmd.Parameters.AddWithValue("prereqId", prereqId);
+
+                                                using (var gradeReader = gradeCmd.ExecuteReader())
+                                                {
+                                                    if (!gradeReader.Read() ||
+                                                        (gradeReader["grade_remarks"].ToString() != "Passed" &&
+                                                         Convert.ToDecimal(gradeReader["final_grade"]) > 3.0m))
+                                                    {
+                                                        transaction.Rollback();
+                                                        return Json(new
+                                                        {
+                                                            success = false,
+                                                            message = $"Cannot enroll in \"{sub.subjectId}\". Prerequisite \"{prereqCode} - {prereqTitle}\" not passed."
+                                                        });
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Insert into enrollment_subject
+                                string insertEnrollmentSubjectSql = @"
+                            INSERT INTO enrollment_subject (enrollment_id, subject_id, schedule_id)
+                            VALUES (@enrollmentId, @subjectId, @scheduleId)";
+
                                 using (var cmd = new NpgsqlCommand(insertEnrollmentSubjectSql, conn, transaction))
                                 {
                                     cmd.Parameters.AddWithValue("enrollmentId", enrollmentId);
@@ -468,13 +556,11 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                 }
                             }
 
-                            // Commit transaction if all succeeded
                             transaction.Commit();
                             return Json(new { success = true, message = "Enrollment saved successfully." });
                         }
                         catch (Exception ex)
                         {
-                            // Rollback if any error occurs
                             transaction.Rollback();
                             return Json(new { success = false, message = ex.Message });
                         }
