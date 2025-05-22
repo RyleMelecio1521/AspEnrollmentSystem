@@ -410,6 +410,16 @@ namespace ENROLLMENTSYSTEMASP.Controllers
             public int scheduleId { get; set; }
         }
 
+        private class ScheduleInfo
+        {
+            public int ScheduleId { get; set; }
+            public string Day { get; set; }
+            public TimeSpan StartTime { get; set; }
+            public TimeSpan EndTime { get; set; }
+            public string SubjectCode { get; set; }
+            public string SubjectTitle { get; set; }
+        }
+
 
         [HttpPost]
         public JsonResult SubmitEnrollment(EnrollmentSaveDto enrollmentDto)
@@ -466,6 +476,66 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                             message = "The following subjects are already enrolled:\n" + string.Join("\n", duplicateSubjects)
                         });
                     }
+
+                    // Check for schedule conflicts
+                    var scheduleConflicts = new List<string>();
+                    var schedules = new List<ScheduleInfo>();
+
+                    // First get all the schedule details for the selected subjects
+                    string scheduleQuery = @"
+            SELECT s.schedule_id, s.schedule_day, s.schedule_time_start, s.schedule_time_end, 
+                   sub.subject_code, sub.subject_title
+            FROM schedule s
+            JOIN subject sub ON s.subject_id = sub.subject_id
+            WHERE s.schedule_id = ANY(@scheduleIds)";
+
+                    using (var cmd = new NpgsqlCommand(scheduleQuery, conn))
+                    {
+                        cmd.Parameters.AddWithValue("scheduleIds", enrollmentDto.subjects.Select(s => s.scheduleId).ToArray());
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                schedules.Add(new ScheduleInfo
+                                {
+                                    ScheduleId = reader.GetInt32(0),
+                                    Day = reader.GetString(1),
+                                    StartTime = reader.GetTimeSpan(2),
+                                    EndTime = reader.GetTimeSpan(3),
+                                    SubjectCode = reader.GetString(4),
+                                    SubjectTitle = reader.GetString(5)
+                                });
+                            }
+                        }
+                    }
+
+                    // Group by day and check for overlaps
+                    var schedulesByDay = schedules.GroupBy(s => s.Day);
+                    foreach (var dayGroup in schedulesByDay)
+                    {
+                        var daySchedules = dayGroup.OrderBy(s => s.StartTime).ToList();
+                        for (int i = 1; i < daySchedules.Count; i++)
+                        {
+                            if (daySchedules[i].StartTime < daySchedules[i - 1].EndTime)
+                            {
+                                scheduleConflicts.Add(
+                                    $"{daySchedules[i - 1].SubjectCode} ({daySchedules[i - 1].StartTime}-{daySchedules[i - 1].EndTime}) " +
+                                    $"conflicts with {daySchedules[i].SubjectCode} ({daySchedules[i].StartTime}-{daySchedules[i].EndTime}) on {dayGroup.Key}"
+                                );
+                            }
+                        }
+                    }
+
+                    if (scheduleConflicts.Any())
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Schedule conflicts detected:\n" + string.Join("\n", scheduleConflicts)
+                        });
+                    }
+
+
 
                     // Begin transaction
                     using (var transaction = conn.BeginTransaction())

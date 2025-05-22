@@ -127,6 +127,44 @@ function loadStudyLoad() {
         });
 }
 
+
+function hasScheduleConflict(selectedSchedules) {
+    // Group schedules by day
+    const schedulesByDay = {};
+    selectedSchedules.forEach(schedule => {
+        if (!schedulesByDay[schedule.day]) {
+            schedulesByDay[schedule.day] = [];
+        }
+        schedulesByDay[schedule.day].push(schedule);
+    });
+
+    // Check for conflicts in each day
+    for (const day in schedulesByDay) {
+        const daySchedules = schedulesByDay[day];
+
+        // Sort by start time
+        daySchedules.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        // Check for overlaps
+        for (let i = 1; i < daySchedules.length; i++) {
+            const prev = daySchedules[i - 1];
+            const current = daySchedules[i];
+
+            if (current.startTime < prev.endTime) {
+                return {
+                    conflict: true,
+                    message: `Schedule conflict on ${day} between:\n` +
+                        `${prev.startTime}-${prev.endTime} and ${current.startTime}-${current.endTime}`
+                };
+            }
+        }
+    }
+
+    return { conflict: false };
+}
+
+
+
 function submitEnrollment() {
     const subjects = [];
     const selectedSchedules = [];
@@ -155,7 +193,11 @@ function submitEnrollment() {
         return;
     }
 
-  
+    const conflictCheck = hasScheduleConflict(selectedSchedules);
+    if (conflictCheck.conflict) {
+        alert(conflictCheck.message);
+        return;
+    }
 
     const enrollmentData = {
         courseId: parseInt(document.getElementById('courses').value),
