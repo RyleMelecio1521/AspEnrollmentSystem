@@ -433,7 +433,7 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                     {
                         try
                         {
-                           
+
                             int enrollmentId;
                             string insertEnrollmentSql = @"
                         INSERT INTO enrollment 
@@ -451,7 +451,7 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                 enrollmentId = Convert.ToInt32(cmd.ExecuteScalar());
                             }
 
-                            
+
                             string insertEnrollmentSubjectSql = @"
                         INSERT INTO enrollment_subject (enrollment_id, subject_id, schedule_id)
                         VALUES (@enrollmentId, @subjectId, @scheduleId)";
@@ -758,11 +758,6 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                 }, JsonRequestBehavior.AllowGet);
             }
         }
-
-
-
-
-
 
 
     }

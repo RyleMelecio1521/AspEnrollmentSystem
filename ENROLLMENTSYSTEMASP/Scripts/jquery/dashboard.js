@@ -7,7 +7,7 @@ document.getElementById("enroll_content_next").addEventListener("click", functio
     e.preventDefault();
     loadStudyLoad();
 
-    
+
     document.getElementById("enroll_content").hidden = true;
 });
 
@@ -155,18 +155,7 @@ function submitEnrollment() {
         return;
     }
 
-    // Check for conflicts
-    for (let i = 0; i < selectedSchedules.length; i++) {
-        for (let j = i + 1; j < selectedSchedules.length; j++) {
-            const s1 = selectedSchedules[i];
-            const s2 = selectedSchedules[j];
-
-            if (s1.day === s2.day && timesOverlap(s1.startTime, s1.endTime, s2.startTime, s2.endTime)) {
-                alert(`Schedule conflict detected on ${s1.day} between ${s1.startTime}-${s1.endTime} and ${s2.startTime}-${s2.endTime}`);
-                return;
-            }
-        }
-    }
+  
 
     const enrollmentData = {
         courseId: parseInt(document.getElementById('courses').value),
@@ -197,20 +186,6 @@ function submitEnrollment() {
         });
 }
 
-// Helper function to check time overlap
-function timesOverlap(start1, end1, start2, end2) {
-    const [h1s, m1s] = start1.split(":").map(Number);
-    const [h1e, m1e] = end1.split(":").map(Number);
-    const [h2s, m2s] = start2.split(":").map(Number);
-    const [h2e, m2e] = end2.split(":").map(Number);
-
-    const startA = h1s * 60 + m1s;
-    const endA = h1e * 60 + m1e;
-    const startB = h2s * 60 + m2s;
-    const endB = h2e * 60 + m2e;
-
-    return startA < endB && startB < endA;
-}
 
 document.getElementById("button_cor").addEventListener("click", function () {
     loadCOR();
