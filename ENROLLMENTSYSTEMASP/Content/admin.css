@@ -1,0 +1,437 @@
+﻿body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('/Content/images/background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.admin-container {
+    background-color: #d9e4f5;
+    color: #222;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    text-align: center;
+    padding: 20px;
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+.btn_admin {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: gray;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: center;
+    display: inline-block;
+    width: 100%;
+}
+
+    .btn_admin:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+
+.add_college {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+}
+
+.add_college_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.add_college input[type="submit"],
+.add_college input[type="text"],
+.add_college button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+    .add_college input[type="text"]:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.add_college input[type="submit"],
+.add_college button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    .add_college input[type="submit"]:hover,
+    .add_college button:hover {
+        background-color: #45a049;
+    }
+
+.add_course {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+}
+
+.add_course_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.add_course input[type="submit"],
+.add_course input[type="text"],
+.add_course select,
+.add_course button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+    .add_course input[type="text"]:focus,
+    .add_course select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.add_course input[type="submit"],
+.add_course button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    .add_course input[type="submit"]:hover,
+    .add_course button:hover {
+        background-color: #45a049;
+    }
+
+.add_professor {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+}
+
+.add_professor_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.add_professor input[type="submit"],
+.add_professor input[type="text"],
+.add_professor button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+    .add_professor input[type="text"]:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.add_professor input[type="submit"],
+.add_professor button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    .add_professor input[type="submit"]:hover,
+    .add_professor button:hover {
+        background-color: #45a049;
+    }
+
+.add_form {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    max-height: 600px; /* fixed height */
+    overflow-y: auto; /* vertical scrollbar when needed */
+    color: #222;
+}
+
+.add_form_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.add_form input[type="text"],
+.add_form input[type="number"],
+.add_form select,
+.add_form input[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+    .add_form input[type="text"]:focus,
+    .add_form input[type="number"]:focus,
+    .add_form select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5);
+    }
+
+.add_form input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    .add_form input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+
+.add_schedule {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.add_schedule_title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    display: block;
+    width: 100%;
+}
+
+.add_schedule input[type="submit"],
+.add_schedule input[type="text"],
+.add_schedule input[type="time"],
+.add_schedule select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.add_schedule input[type="submit"] {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+    .add_schedule input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+
+.enrollment_management {
+    margin-left: 250px;
+    background-color: #ffffffdd;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    max-width: 900px;
+    color: #222;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+    .enrollment_management h2 {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-align: center;
+        display: block;
+        width: 100%;
+    }
+
+    .enrollment_management input[type="submit"] {
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        border: none;
+        background-color: #4CAF50;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+        .enrollment_management input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+    .enrollment_management table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    .enrollment_management th,
+    .enrollment_management td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    .enrollment_management th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+
+    .enrollment_management .table-sm th,
+    .enrollment_management .table-sm td {
+        padding: 6px 8px;
+        font-size: 14px;
+    }
+
+
+.grading_management {
+    width: 700px;
+    height: 600px;
+    overflow: auto;
+    margin: 20px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    margin-left: 250px;
+}
+
+.student-search {
+    margin-bottom: 20px;
+}
+
+    .student-search input {
+        padding: 8px;
+        width: 300px;
+        margin-right: 10px;
+    }
+
+    .student-search button {
+        padding: 8px 16px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .student-search button:hover {
+            background: #45a049;
+        }
+
+.student-list, .student-subjects {
+    margin-top: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.grade-input {
+    width: 60px;
+    padding: 5px;
+}
+
+#saveGradesBtn {
+    padding: 10px 20px;
+    background: #2196F3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+    #saveGradesBtn:hover {
+        background: #0b7dda;
+    }

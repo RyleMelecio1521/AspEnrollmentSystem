@@ -1,0 +1,60 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Register";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/signup.css" />
+</head>
+<body>
+    <div class="register-container">
+        <h1 class="register-title">REGISTER</h1>
+
+        @using (Html.BeginForm("Signup", "Home", FormMethod.Post))
+        {
+            <label>FIRST NAME:</label>
+            <input type="text" name="fname" placeholder="Enter your first name" /><br />
+
+            <label>LAST NAME:</label>
+            <input type="text" name="lname" placeholder="Enter your last name" /><br />
+
+            <label>MIDDLE NAME:</label>
+            <input type="text" name="mname" placeholder="Enter your middle name" /><br />
+
+            <label>DATE OF BIRTH:</label>
+            <input type="date" name="dob" /><br />
+
+            <label>CONTACT NUMBER:</label>
+            <input type="text" name="contact" placeholder="Enter your contact number" /><br />
+
+            <label>ADDRESS:</label>
+            <input type="text" name="address" placeholder="Enter your address" /><br />
+
+            <label>EMAIL:</label>
+            <input type="email" name="email" placeholder="Enter your email" /><br />
+
+            <label>GENDER:</label>
+            <select name="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+            </select><br />
+
+            <label>CATEGORY:</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="regular">Freshman Regular</option>
+                <option value="irregular">Irregular</option>
+            </select><br />
+
+            <input type="submit" value="NEXT" />
+        }
+
+        <p>Already have an account? <a href="/Home/Login">Login here</a></p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+﻿body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('/Content/images/background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.register-container {
+    background: #ffffff;
+    padding: 30px;
+    width: 90%;
+    max-width: 1000px;
+    max-height: 80vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(74, 144, 226, 0.2);
+    transition: box-shadow 0.3s ease;
+}
+
+    .register-container:hover {
+        box-shadow: 0 12px 32px rgba(74, 144, 226, 0.35);
+    }
+
+.register-title {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 28px;
+    color: #222f4a;
+    text-align: center;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.register-container input[type="text"],
+.register-container input[type="email"],
+.register-container input[type="date"],
+.register-container select {
+    width: 100%;
+    padding: 14px 16px;
+    margin-top: 10px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1.8px solid #d0d5dd;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    background: #f9fbff;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .register-container input[type="text"]::placeholder,
+    .register-container input[type="email"]::placeholder,
+    .register-container input[type="date"]::placeholder {
+        color: #a1a8c0;
+    }
+
+    .register-container input[type="text"]:focus,
+    .register-container input[type="email"]:focus,
+    .register-container input[type="date"]:focus,
+    .register-container select:focus {
+        outline: none;
+        border-color: #4a90e2;
+        box-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
+        background: #fff;
+    }
+
+.register-container input[type="submit"] {
+    width: 100%;
+    background: linear-gradient(90deg, #4a90e2, #357ABD);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(53, 122, 189, 0.4);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .register-container input[type="submit"]:hover {
+        background: linear-gradient(90deg, #357ABD, #2a5f9e);
+        box-shadow: 0 6px 20px rgba(41, 95, 158, 0.6);
+    }
+
+.register-container p {
+    font-size: 14px;
+    margin-top: 22px;
+    color: #6b7280;
+    text-align: center;
+}
+
+.register-container a {
+    text-decoration: none;
+    color: #4a90e2;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+    .register-container a:hover {
+        color: #2a5f9e;
+        text-decoration: underline;
+    }

@@ -1,0 +1,205 @@
+﻿@{
+    ViewBag.Title = "Admin";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/admin.css"/>
+</head>
+<body>
+    <div class="admin-container">
+        <h1> HELLO ADMIN </h1>
+
+        <input class="btn_admin" type="submit" id="button_add_college" value="ADD COLLEGE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_course" value="ADD COURSE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_professor" value="ADD PROFESSOR" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_subject" value="ADD SUBJECT" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_add_schedule" value="ADD SCHEDULE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_enroll_student" value="MANAGE ENROLLMENTS" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_grade_students" value="MANAGE GRADES" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_manage_sections" value="MANAGE SECTIONS" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_statistics" value="STATISTICS" /><br /><br />
+    </div>
+
+
+    <div class="add_college" id="add_college" hidden>
+        <h3>Add College</h3>
+        <form action="/Admin/AddCollege" method="post">
+            <div>
+                <label for="collegeName">College Name:</label>
+                <input type="text" id="collegeName" name="collegeName" required />
+            </div>
+            <button type="submit">Add College</button>
+        </form>
+
+        @if (TempData["Success"] != null)
+        {
+            <p style="color: green;">@TempData["Success"]</p>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <p style="color: red;">@TempData["Error"]</p>
+        }
+    </div>
+
+    <div class="add_course" id="add_course" hidden>
+        <h2 class="add_course_title">Add Course</h2>
+        <form method="post" action="/Admin/AddCourse">
+            <label for="courseName">Course Name</label>
+            <input type="text" id="courseName" name="courseName" placeholder="Enter course name" required />
+
+            <label for="collegeId">Select College</label>
+            <select id="collegeId" name="collegeId" required>
+                <option value="">-- Select College --</option>
+                @* You will dynamically fill this list with colleges *@
+                @foreach (var college in ViewBag.Colleges)
+                {
+                    <option value="@college.COLLEGE_ID">@college.COLLEGE_NAME</option>
+                }
+            </select>
+
+            <input type="submit" value="Add Course" />
+        </form>
+    </div>
+
+    <div class="add_professor" id="add_professor" hidden>
+        <h2 class="add_professor_title">Add Professor</h2>
+        <form method="post" action="/Admin/AddProfessor">
+            <label for="professorFname">First Name</label>
+            <input type="text" id="professorFname" name="professorFname" placeholder="Enter first name" required />
+
+            <label for="professorMname">Middle Name</label>
+            <input type="text" id="professorMname" name="professorMname" placeholder="Enter middle name (optional)" />
+
+            <label for="professorLname">Last Name</label>
+            <input type="text" id="professorLname" name="professorLname" placeholder="Enter last name" required />
+
+            <label for="professorRoom">Room</label>
+            <input type="text" id="professorRoom" name="professorRoom" placeholder="Enter room number" required />
+
+            <input type="submit" value="Add Professor" />
+        </form>
+    </div>
+
+    <div class="add_form" id="add_subject" hidden>
+        <h2 class="add_form_title">Add Subject</h2>
+        <form method="post" action="/Admin/AddSubject">
+            <input type="text" name="subjectCode" placeholder="Subject Code" required />
+            <input type="text" name="subjectTitle" placeholder="Subject Title" required />
+            <input type="number" name="units" placeholder="Units" required />
+            <input type="number" name="lecHours" placeholder="Lecture Hours" required />
+            <input type="number" name="labHours" placeholder="Lab Hours" required />
+            <input type="number" name="yearLevel" placeholder="Year Level" required />
+            <input type="number" name="semester" placeholder="Semester" required />
+
+            <select name="professorId" required>
+                <option value="">Select Professor</option>
+                @foreach (var prof in ViewBag.Professors)
+                {
+                    <option value="@prof.PROFESSOR_ID">@prof.PROFESSOR_LNAME, @prof.PROFESSOR_FNAME</option>
+                }
+            </select>
+
+            <select name="courseId" required>
+                <option value="">Select Course</option>
+                @foreach (var course in ViewBag.Courses)
+                {
+                    <option value="@course.COURSE_ID">@course.COURSE_NAME</option>
+                }
+            </select>
+
+            <label>Prerequisites (optional)</label>
+            <select name="prerequisiteIds" multiple size="5">
+                @foreach (var subject in ViewBag.Subjects)
+                {
+                    <option value="@subject.SUBJECT_ID">@subject.SUBJECT_TITLE</option>
+                }
+            </select>
+
+            <input type="submit" value="Add Subject" />
+        </form>
+    </div>
+
+    <div class="add_schedule" id="add_schedule" hidden>
+        <h2 class="add_schedule_title">Add Schedule</h2>
+        <form method="post" action="/Admin/AddSchedule">
+            <select name="SubjectId" required>
+                <option value="">Select Subject</option>
+                @foreach (var subject in ViewBag.Subjects)
+                {
+                    <option value="@subject.SUBJECT_ID">@subject.SUBJECT_TITLE</option>
+                }
+            </select>
+
+            <input type="text" name="Day" placeholder="Day (e.g., MWF, TTh)" required />
+            <input type="time" name="StartTime" required />
+            <input type="time" name="EndTime" required />
+
+            <input type="submit" value="Add Schedule" />
+        </form>
+    </div>
+
+    <div class="enrollment_management" id="enrollment_management" hidden>
+        <h2>Pending Enrollments</h2>
+        <div id="enrollmentContent">
+            <!-- Content will be loaded here by JavaScript -->
+        </div>
+        <input type="submit" id="approveEnrollmentButton" value="Enroll Selected Student" />
+    </div>
+
+    <div class="grading_management" id="grading_management" hidden>
+        <h2>Grading Management</h2>
+
+        <div class="student-search">
+            <input type="text" id="studentSearch" placeholder="Search student by name..." />
+            <button id="searchStudentBtn">Search</button>
+        </div>
+
+        <div class="student-list">
+            <table id="studentsTable" class="table">
+                <thead>
+                    <tr>
+                        <th>Select</th>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>Semester</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="student-subjects" id="studentSubjectsSection" style="display: none;">
+            <h3>Subjects for <span id="selectedStudentName"></span></h3>
+            <table id="subjectsTable" class="table">
+                <thead>
+                    <tr>
+                        <th>Subject Code</th>
+                        <th>Subject Title</th>
+                        <th>Units</th>
+                        <th>Professor</th>
+                        <th>Schedule</th>
+                        <th>Grade</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectsTableBody"></tbody>
+            </table>
+            <button id="saveGradesBtn" class="btn btn-primary">Save Grades</button>
+        </div>
+    </div>
+
+    <div class="statistics" id="statistics" hidden>
+
+    </div>
+
+    <script src="~/Scripts/jquery/admin.js"></script>
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+</body>
+</html>

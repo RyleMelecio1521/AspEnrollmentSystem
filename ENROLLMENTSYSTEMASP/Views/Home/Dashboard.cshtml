@@ -1,0 +1,80 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/dashboard.css" />
+</head>
+<body>
+    <div class="my_screen">
+        <div class="dashboard-container">
+            <h1>Welcome, @ViewBag.FullName</h1>
+            <p><strong>Your Student ID:</strong> @ViewBag.StudentID</p>
+
+            <p><strong>Enrollment Status:</strong> @ViewBag.EnrollmentStatus</p>
+
+
+            <input class="btn_dashboard" type="button" id="button_enroll" value="ENROLL" /><br /><br />
+            <input class="btn_dashboard" type="button" id="button_cor" value="COR" /><br /><br />
+            <input class="btn_dashboard" type="button" id="button_grades" value="MY GRADES" /><br /><br />
+        </div>
+
+
+        <div class="enroll_content" id="enroll_content" hidden>
+            <h1 class="choose-title">CHOOSE</h1>
+            COLLEGES:
+            <select id="college" name="college" onchange="updateCourses()">
+                <option value="">SELECT A COLLEGE</option>
+                <option value="2">COLLEGE OF ARTS AND SCIENCES</option>
+                <option value="3">COLLEGE OF EDUCATION</option>
+                <option value="4">COLLEGE OF ENGINEERING</option>
+                <option value="1">COLLEGE OF COMPUTER, INFORMATION COMMUNICATION TECHNOLOGY</option>
+            </select><br /><br />
+
+            COURSES:
+            <select id="courses" name="courses">
+                <option value="">Select a College First</option>
+            </select><br /><br />
+
+            YEAR LEVEL:
+            <select name="year_level" id="year_level">
+                <option value="1">1ST YEAR</option>
+                <option value="2">2ND YEAR</option>
+                <option value="3">3RD YEAR</option>
+                <option value="4">4TH YEAR</option>
+            </select><br /><br />
+
+
+            SEMESTER:
+            <select name="semester" id="semester">
+                <option value="1st">1ST SEMESTER</option>
+                <option value="2nd">2ND SEMESTER</option>
+            </select><br /><br />
+
+            <input type="submit" value="Next" id="enroll_content_next">
+        </div>
+
+
+        <div class="study_load" id="custom_study_load" hidden>
+
+        </div>
+
+
+        <div class="view_cor" id="view_cor" hidden>
+
+        </div>
+
+        <div class="view_grades" id="view_grades" hidden>
+
+        </div>
+
+    </div>
+    <script src="~/Scripts/jquery-3.4.1.js"></script>
+    <script src="~/Scripts/jquery/dashboard.js"></script>
+</body>
+</html>

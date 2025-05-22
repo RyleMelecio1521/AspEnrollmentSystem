@@ -1,0 +1,30 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Login";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/login.css"/>
+</head>
+<body>
+    <div class="login-container">
+        <h1>LOGIN STUDENT</h1>
+
+        <form method="post" action="/Home/Login">
+            STUDENT ID :
+            <input type="text" name="studentID" placeholder="ENTER STUDENT ID" required /><br /><br />
+
+            DATE OF BIRTH :
+            <input type="date" name="dob" required /><br /><br />
+
+            <input type="submit" value="Login" /><br /><br />
+        </form>
+
+        <p>Don't have an account? <a href="/Home/Signup">Sign up now</a></p>
+    </div>
+</body>
+</html>
