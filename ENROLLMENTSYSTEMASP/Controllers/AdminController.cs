@@ -235,6 +235,7 @@ namespace ENROLLMENTSYSTEMASP.Controllers
             {
                 conn.Open();
 
+
                 // Updated SQL to include lab hours
                 string insertSubjectSql = @"
             INSERT INTO SUBJECT (SUBJECT_CODE, SUBJECT_TITLE, UNITS, LEC_HOURS, LAB_HOURS, YEAR_LEVEL, SEMESTER, PROFESSOR_ID, COURSE_ID)

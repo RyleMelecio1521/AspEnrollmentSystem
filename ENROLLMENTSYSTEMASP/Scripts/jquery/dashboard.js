@@ -159,7 +159,7 @@ function hasScheduleConflict(selectedSchedules) {
             }
         }
     }
-
+    
     return { conflict: false };
 }
 

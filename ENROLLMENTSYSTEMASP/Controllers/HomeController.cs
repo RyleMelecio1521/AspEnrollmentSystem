@@ -440,14 +440,14 @@ namespace ENROLLMENTSYSTEMASP.Controllers
 
                     // Check for duplicate enrolled subjects
                     string checkExistingSql = @"
-                SELECT s.subject_code, s.subject_title
-                FROM enrollment e
-                JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
-                JOIN subject s ON es.subject_id = s.subject_id
-                WHERE e.student_id = @studentId
-                AND e.enrollment_yr_level = @yearLevel
-                AND e.enrollment_semester = @semester
-                AND es.subject_id = ANY(@subjectIds)";
+                    SELECT s.subject_code, s.subject_title
+                    FROM enrollment e
+                    JOIN enrollment_subject es ON e.enrollment_id = es.enrollment_id
+                    JOIN subject s ON es.subject_id = s.subject_id
+                    WHERE e.student_id = @studentId
+                    AND e.enrollment_yr_level = @yearLevel
+                    AND e.enrollment_semester = @semester
+                    AND es.subject_id = ANY(@subjectIds)";
 
                     var duplicateSubjects = new List<string>();
                     using (var cmd = new NpgsqlCommand(checkExistingSql, conn))
@@ -481,13 +481,12 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                     var scheduleConflicts = new List<string>();
                     var schedules = new List<ScheduleInfo>();
 
-                    // First get all the schedule details for the selected subjects
                     string scheduleQuery = @"
-            SELECT s.schedule_id, s.schedule_day, s.schedule_time_start, s.schedule_time_end, 
-                   sub.subject_code, sub.subject_title
-            FROM schedule s
-            JOIN subject sub ON s.subject_id = sub.subject_id
-            WHERE s.schedule_id = ANY(@scheduleIds)";
+                SELECT s.schedule_id, s.schedule_day, s.schedule_time_start, s.schedule_time_end, 
+                       sub.subject_code, sub.subject_title
+                FROM schedule s
+                JOIN subject sub ON s.subject_id = sub.subject_id
+                WHERE s.schedule_id = ANY(@scheduleIds)";
 
                     using (var cmd = new NpgsqlCommand(scheduleQuery, conn))
                     {
@@ -509,19 +508,15 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                         }
                     }
 
-                    // Group by day and check for overlaps
                     var schedulesByDay = schedules.GroupBy(s => s.Day);
-                    foreach (var dayGroup in schedulesByDay)
+                    foreach (var group in schedulesByDay)
                     {
-                        var daySchedules = dayGroup.OrderBy(s => s.StartTime).ToList();
-                        for (int i = 1; i < daySchedules.Count; i++)
+                        var sorted = group.OrderBy(s => s.StartTime).ToList();
+                        for (int i = 1; i < sorted.Count; i++)
                         {
-                            if (daySchedules[i].StartTime < daySchedules[i - 1].EndTime)
+                            if (sorted[i].StartTime < sorted[i - 1].EndTime)
                             {
-                                scheduleConflicts.Add(
-                                    $"{daySchedules[i - 1].SubjectCode} ({daySchedules[i - 1].StartTime}-{daySchedules[i - 1].EndTime}) " +
-                                    $"conflicts with {daySchedules[i].SubjectCode} ({daySchedules[i].StartTime}-{daySchedules[i].EndTime}) on {dayGroup.Key}"
-                                );
+                                scheduleConflicts.Add($"{sorted[i - 1].SubjectCode} conflicts with {sorted[i].SubjectCode} on {group.Key}");
                             }
                         }
                     }
@@ -534,8 +529,6 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                             message = "Schedule conflicts detected:\n" + string.Join("\n", scheduleConflicts)
                         });
                     }
-
-
 
                     // Begin transaction
                     using (var transaction = conn.BeginTransaction())
@@ -555,19 +548,19 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                 cmd.Parameters.AddWithValue("courseId", enrollmentDto.courseId);
                                 cmd.Parameters.AddWithValue("yearLevel", enrollmentDto.yearLevel);
                                 cmd.Parameters.AddWithValue("semester", enrollmentDto.semester);
-
                                 enrollmentId = Convert.ToInt32(cmd.ExecuteScalar());
                             }
 
                             foreach (var sub in enrollmentDto.subjects)
                             {
-                                // Check prerequisites
+                                // Get prerequisites
                                 string prereqSql = @"
                             SELECT p.prerequisite_id, s.subject_code, s.subject_title
                             FROM prerequisite p
                             JOIN subject s ON p.prerequisite_id = s.subject_id
                             WHERE p.subject_id = @subjectId";
 
+                                var prereqs = new List<(int id, string code, string title)>();
                                 using (var prereqCmd = new NpgsqlCommand(prereqSql, conn, transaction))
                                 {
                                     prereqCmd.Parameters.AddWithValue("subjectId", sub.subjectId);
@@ -575,37 +568,41 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                     {
                                         while (reader.Read())
                                         {
-                                            int prereqId = reader.GetInt32(0);
-                                            string prereqCode = reader.GetString(1);
-                                            string prereqTitle = reader.GetString(2);
+                                            prereqs.Add((
+                                                reader.GetInt32(0),
+                                                reader.GetString(1),
+                                                reader.GetString(2)
+                                            ));
+                                        }
+                                    }
+                                }
 
-                                            // Check if the student passed the prerequisite
-                                            string gradeSql = @"
-                                        SELECT final_grade, grade_remarks
-                                        FROM grade g
-                                        JOIN enrollment e ON g.enrollment_id = e.enrollment_id
-                                        WHERE e.student_id = @studentId AND g.subject_id = @prereqId
-                                        LIMIT 1";
+                                foreach (var (prereqId, prereqCode, prereqTitle) in prereqs)
+                                {
+                                    string gradeSql = @"
+                                SELECT final_grade, grade_remarks
+                                FROM grade g
+                                JOIN enrollment e ON g.enrollment_id = e.enrollment_id
+                                WHERE e.student_id = @studentId AND g.subject_id = @prereqId
+                                LIMIT 1";
 
-                                            using (var gradeCmd = new NpgsqlCommand(gradeSql, conn, transaction))
+                                    using (var gradeCmd = new NpgsqlCommand(gradeSql, conn, transaction))
+                                    {
+                                        gradeCmd.Parameters.AddWithValue("studentId", studentId);
+                                        gradeCmd.Parameters.AddWithValue("prereqId", prereqId);
+
+                                        using (var reader = gradeCmd.ExecuteReader())
+                                        {
+                                            if (!reader.Read() ||
+                                                (reader["grade_remarks"].ToString() != "Passed" &&
+                                                 Convert.ToDecimal(reader["final_grade"]) > 3.0m))
                                             {
-                                                gradeCmd.Parameters.AddWithValue("studentId", studentId);
-                                                gradeCmd.Parameters.AddWithValue("prereqId", prereqId);
-
-                                                using (var gradeReader = gradeCmd.ExecuteReader())
+                                                transaction.Rollback();
+                                                return Json(new
                                                 {
-                                                    if (!gradeReader.Read() ||
-                                                        (gradeReader["grade_remarks"].ToString() != "Passed" &&
-                                                         Convert.ToDecimal(gradeReader["final_grade"]) > 3.0m))
-                                                    {
-                                                        transaction.Rollback();
-                                                        return Json(new
-                                                        {
-                                                            success = false,
-                                                            message = $"Cannot enroll in \"{sub.subjectId}\". Prerequisite \"{prereqCode} - {prereqTitle}\" not passed."
-                                                        });
-                                                    }
-                                                }
+                                                    success = false,
+                                                    message = $"Cannot enroll in \"{sub.subjectId}\". Prerequisite \"{prereqCode} - {prereqTitle}\" not passed."
+                                                });
                                             }
                                         }
                                     }
@@ -621,7 +618,6 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                                     cmd.Parameters.AddWithValue("enrollmentId", enrollmentId);
                                     cmd.Parameters.AddWithValue("subjectId", sub.subjectId);
                                     cmd.Parameters.AddWithValue("scheduleId", sub.scheduleId);
-
                                     cmd.ExecuteNonQuery();
                                 }
                             }
