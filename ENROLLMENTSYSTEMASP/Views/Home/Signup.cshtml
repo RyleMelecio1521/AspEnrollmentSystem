@@ -15,8 +15,6 @@
     <div class="register-container">
         <h1 class="register-title">REGISTER</h1>
 
-        @using (Html.BeginForm("Signup", "Home", FormMethod.Post))
-        {
             <label>FIRST NAME:</label>
             <input type="text" name="fname" placeholder="Enter your first name" /><br />
 
@@ -52,7 +50,6 @@
             </select><br />
 
             <input type="submit" value="NEXT" />
-        }
 
         <p>Already have an account? <a href="/Home/Login">Login here</a></p>
     </div>

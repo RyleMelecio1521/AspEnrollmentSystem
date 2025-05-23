@@ -15,8 +15,6 @@
     <div class="freshman-container">
         <h1 class="freshman-title">FRESHMAN</h1>
 
-        @using (Html.BeginForm("Freshman", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
-        {
             <label>SENIOR HIGH SCHOOL:</label>
             <input type="text" name="senior_high_school" placeholder="Enter your senior high school" /><br /><br />
 
@@ -42,7 +40,7 @@
             <input type="file" name="good_moral_certificate" /><br /><br />
 
             <input type="submit" value="SUBMIT" />
-        }
+
     </div>
 </body>
 </html>
