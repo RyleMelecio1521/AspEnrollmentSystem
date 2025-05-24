@@ -24,6 +24,7 @@
         <input class="btn_admin" type="submit" id="button_view_professor" value="VIEW PROFESSORS" /><br /><br />
         <input class="btn_admin" type="submit" id="button_add_subject" value="ADD SUBJECT" /><br /><br />
         <input class="btn_admin" type="submit" id="button_add_schedule" value="ADD SCHEDULE" /><br /><br />
+        <input class="btn_admin" type="submit" id="button_view_schedule" value="VIEW SCHEDULES" /><br /><br />
         <input class="btn_admin" type="submit" id="button_enroll_student" value="MANAGE ENROLLMENTS" /><br /><br />
         <input class="btn_admin" type="submit" id="button_grade_students" value="MANAGE GRADES" /><br /><br />
     </div>
@@ -102,7 +103,6 @@
         <input type="number" id="units" placeholder="Units" required />
         <input type="number" id="lec_hours" placeholder="Lecture Hours" required />
         <input type="number" id="lab_hours" placeholder="Lab Hours" required />
-
         <label>Select Prerequisite Subjects (optional)</label>
         <select multiple id="prerequisites"></select>
 
@@ -112,6 +112,27 @@
 
     <div class="add_schedule" id="add_schedule" hidden>
         <!-- The form will be dynamically inserted here by JavaScript -->
+    </div>
+
+    <div class="view_schedules" id="view_schedules" hidden>
+        <select id="course_select">
+        </select>
+
+        <select id="year_select">
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+        </select>
+
+        <select id="semester_select">
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+        </select>
+
+        <button id="view_shedule">View Schedules</button>
+
+        <div id="schedules_container"></div>
     </div>
 
     <div class="enrollment_management" id="enrollment_management" hidden>

@@ -1,4 +1,6 @@
-﻿@{
+﻿@model ENROLLMENTSYSTEMASP.Controllers.HomeController.StudentModel
+
+@{
     ViewBag.Title = "Dashboard";
     Layout = null;
 }
@@ -13,10 +15,9 @@
 <body>
     <div class="my_screen">
         <div class="dashboard-container">
-            <h1>Welcome, </h1>
-            <p><strong>Your Student ID:</strong> </p>
-
-            <p><strong>Enrollment Status:</strong></p>
+            <h1>Welcome, @Model.FirstName @Model.LastName</h1>
+            <p><strong>Your Student ID:</strong> @Model.StudentId</p>
+            <p><strong>Enrollment Status:</strong> @Model.Enrollment.Status</p>
 
 
             <input class="btn_dashboard" type="button" id="button_enroll" value="ENROLL" /><br /><br />
@@ -30,10 +31,7 @@
             COLLEGES:
             <select id="college" name="college" onchange="updateCourses()">
                 <option value="">SELECT A COLLEGE</option>
-                <option value="2">COLLEGE OF ARTS AND SCIENCES</option>
-                <option value="3">COLLEGE OF EDUCATION</option>
-                <option value="4">COLLEGE OF ENGINEERING</option>
-                <option value="1">COLLEGE OF COMPUTER, INFORMATION COMMUNICATION TECHNOLOGY</option>
+                
             </select><br /><br />
 
             COURSES:
@@ -70,7 +68,8 @@
         </div>
 
         <div class="view_grades" id="view_grades" hidden>
-
+            <h2>MY GRADES</h2>
+            <div id="gradesContainer"></div>
         </div>
 
     </div>

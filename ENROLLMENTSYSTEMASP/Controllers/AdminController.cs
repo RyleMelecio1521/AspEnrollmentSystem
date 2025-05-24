@@ -480,19 +480,101 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                 using (var conn = new NpgsqlConnection(connString))
                 {
                     conn.Open();
-                    var sql = @"INSERT INTO schedule 
-                        (schedule_day, schedule_time_start, schedule_time_end, curriculum_id, professor_id) 
-                        VALUES (@day, @timeStart, @timeEnd, @curriculumId, @professorId)";
-                    using (var cmd = new NpgsqlCommand(sql, conn))
+
+                    // First, get the subject's total required hours
+                    var getHoursSql = @"
+                SELECT s.lec_hours, s.lab_hours 
+                FROM curriculum c
+                JOIN subject s ON c.subject_id = s.subject_id
+                WHERE c.curriculum_id = @curriculumId";
+
+                    int lecHours = 0;
+                    int labHours = 0;
+
+                    using (var cmd = new NpgsqlCommand(getHoursSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@curriculumId", dto.CurriculumId);
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            if (reader.Read())
+                            {
+                                lecHours = reader.GetInt32(0);
+                                labHours = reader.GetInt32(1);
+                            }
+                            else
+                            {
+                                return Json(new { success = false, message = "Curriculum not found." });
+                            }
+                        }
+                    }
+
+                    int totalRequiredHours = lecHours + labHours;
+
+                    // Calculate the duration being scheduled
+                    TimeSpan startTime = TimeSpan.Parse(dto.TimeStart);
+                    TimeSpan endTime = TimeSpan.Parse(dto.TimeEnd);
+                    TimeSpan duration = endTime - startTime;
+
+                    // Convert to total hours (including fractions)
+                    double scheduledHours = duration.TotalHours;
+
+                    // Check if scheduled hours match required hours (with 0.1 hour tolerance)
+                    if (Math.Abs(scheduledHours - totalRequiredHours) > 0.1)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = $"Scheduled hours ({scheduledHours} hours) do not match subject requirements ({totalRequiredHours} hours). " +
+                                      $"Subject requires {lecHours} lecture hours and {labHours} lab hours."
+                        });
+                    }
+
+                    // Check for overlapping schedules for the professor
+                    var overlapCheckSql = @"
+                SELECT COUNT(*) 
+                FROM schedule s
+                WHERE s.professor_id = @professorId
+                AND s.schedule_day = @day
+                AND (
+                    (s.schedule_time_start <= @timeStart AND s.schedule_time_end > @timeStart) OR
+                    (s.schedule_time_start < @timeEnd AND s.schedule_time_end >= @timeEnd) OR
+                    (s.schedule_time_start >= @timeStart AND s.schedule_time_end <= @timeEnd)
+                )";
+
+                    using (var cmd = new NpgsqlCommand(overlapCheckSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@professorId", dto.ProfessorId);
+                        cmd.Parameters.AddWithValue("@day", dto.Day);
+                        cmd.Parameters.AddWithValue("@timeStart", startTime);
+                        cmd.Parameters.AddWithValue("@timeEnd", endTime);
+
+                        long overlapCount = (long)cmd.ExecuteScalar();
+                        if (overlapCount > 0)
+                        {
+                            return Json(new
+                            {
+                                success = false,
+                                message = "Professor already has a schedule that overlaps with this time slot."
+                            });
+                        }
+                    }
+
+                    // If all checks pass, insert the schedule
+                    var insertSql = @"INSERT INTO schedule 
+                (schedule_day, schedule_time_start, schedule_time_end, curriculum_id, professor_id) 
+                VALUES (@day, @timeStart, @timeEnd, @curriculumId, @professorId)";
+
+                    using (var cmd = new NpgsqlCommand(insertSql, conn))
                     {
                         cmd.Parameters.AddWithValue("@day", dto.Day);
-                        cmd.Parameters.AddWithValue("@timeStart", TimeSpan.Parse(dto.TimeStart));
-                        cmd.Parameters.AddWithValue("@timeEnd", TimeSpan.Parse(dto.TimeEnd));
+                        cmd.Parameters.AddWithValue("@timeStart", startTime);
+                        cmd.Parameters.AddWithValue("@timeEnd", endTime);
                         cmd.Parameters.AddWithValue("@curriculumId", dto.CurriculumId);
                         cmd.Parameters.AddWithValue("@professorId", dto.ProfessorId);
                         cmd.ExecuteNonQuery();
                     }
                 }
+
                 return Json(new { success = true, message = "Schedule added successfully!" });
             }
             catch (Exception ex)
@@ -500,6 +582,450 @@ namespace ENROLLMENTSYSTEMASP.Controllers
                 return Json(new { success = false, message = "Error adding schedule: " + ex.Message });
             }
         }
+
+        [HttpGet]
+        public JsonResult GetSchedules(int courseId, int yearLevel, int semester)
+        {
+            var schedules = new List<dynamic>();
+
+            using (var conn = new NpgsqlConnection(connString))
+            {
+                conn.Open();
+                var sql = @"
+            SELECT 
+                s.schedule_id,
+                s.schedule_day,
+                TO_CHAR(s.schedule_time_start, 'HH24:MI') as time_start,
+                TO_CHAR(s.schedule_time_end, 'HH24:MI') as time_end,
+                sub.subject_code,
+                sub.subject_title,
+                p.professor_fname,
+                p.professor_lname,
+                p.professor_mname,
+                p.professor_room
+            FROM schedule s
+            JOIN curriculum c ON s.curriculum_id = c.curriculum_id
+            JOIN subject sub ON c.subject_id = sub.subject_id
+            JOIN professor p ON s.professor_id = p.professor_id
+            WHERE c.course_id = @courseId 
+            AND c.year_level = @yearLevel 
+            AND c.semester = @semester
+            ORDER BY 
+                CASE s.schedule_day 
+                    WHEN 'Monday' THEN 1
+                    WHEN 'Tuesday' THEN 2
+                    WHEN 'Wednesday' THEN 3
+                    WHEN 'Thursday' THEN 4
+                    WHEN 'Friday' THEN 5
+                    WHEN 'Saturday' THEN 6
+                    WHEN 'Sunday' THEN 7
+                END,
+                s.schedule_time_start";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@courseId", courseId);
+                    cmd.Parameters.AddWithValue("@yearLevel", yearLevel);
+                    cmd.Parameters.AddWithValue("@semester", semester);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            schedules.Add(new
+                            {
+                                ScheduleId = reader.GetInt32(0),
+                                Day = reader.GetString(1),
+                                TimeStart = reader.GetString(2),
+                                TimeEnd = reader.GetString(3),
+                                SubjectCode = reader.GetString(4),
+                                SubjectTitle = reader.GetString(5),
+                                ProfessorFName = reader.GetString(6),
+                                ProfessorLName = reader.GetString(7),
+                                ProfessorMName = reader.IsDBNull(8) ? null : reader.GetString(8),
+                                Room = reader.GetString(9)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return Json(schedules, JsonRequestBehavior.AllowGet);
+        }
+
+
+        public class EnrollmentDto
+        {
+            public int EnrollmentId { get; set; }
+            public int StudentId { get; set; }
+            public string StudentName { get; set; }
+            public string CourseName { get; set; }
+            public int YearLevel { get; set; }
+            public int Semester { get; set; }
+            public string Status { get; set; }
+            public DateTime EnrollmentDate { get; set; }
+            public List<EnrollmentSubjectDto> Subjects { get; set; }
+        }
+
+        public class EnrollmentSubjectDto
+        {
+            public string SubjectCode { get; set; }
+            public string SubjectTitle { get; set; }
+            public string Schedule { get; set; }
+            public string Professor { get; set; }
+        }
+
+        [HttpGet]
+        public JsonResult GetPendingEnrollments(int? courseId, int? studentId)
+        {
+            try
+            {
+                var enrollments = new List<EnrollmentDto>();
+
+                using (var conn = new NpgsqlConnection(connString))
+                {
+                    conn.Open();
+
+                    // Base query to get enrollments
+                    var sql = @"
+                SELECT 
+                    e.enrollment_id, 
+                    e.student_id,
+                    s.student_fname || ' ' || s.student_lname as student_name,
+                    c.course_name,
+                    e.enrollment_yr_level as year_level,
+                    e.enrollment_semester as semester,
+                    e.enrollment_status as status,
+                    e.enrollment_date
+                FROM enrollment e
+                JOIN student s ON e.student_id = s.student_id
+                JOIN course c ON (
+                    SELECT course_id 
+                    FROM enrollment_subject es
+                    JOIN curriculum cu ON es.curriculum_id = cu.curriculum_id
+                    WHERE es.enrollment_id = e.enrollment_id
+                    LIMIT 1
+                ) = c.course_id
+                WHERE e.enrollment_status = 'Not Enrolled'";
+
+                    // Add filters if provided
+                    if (courseId.HasValue)
+                    {
+                        sql += " AND c.course_id = @courseId";
+                    }
+                    if (studentId.HasValue)
+                    {
+                        sql += " AND s.student_id = @studentId";
+                    }
+
+                    using (var cmd = new NpgsqlCommand(sql, conn))
+                    {
+                        if (courseId.HasValue) cmd.Parameters.AddWithValue("@courseId", courseId.Value);
+                        if (studentId.HasValue) cmd.Parameters.AddWithValue("@studentId", studentId.Value);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                enrollments.Add(new EnrollmentDto
+                                {
+                                    EnrollmentId = reader.GetInt32(0),
+                                    StudentId = reader.GetInt32(1),
+                                    StudentName = reader.GetString(2),
+                                    CourseName = reader.GetString(3),
+                                    YearLevel = reader.GetInt32(4),
+                                    Semester = reader.GetInt32(5),
+                                    Status = reader.GetString(6),
+                                    EnrollmentDate = reader.GetDateTime(7),
+                                    Subjects = new List<EnrollmentSubjectDto>()
+                                });
+                            }
+                        }
+                    }
+
+                    // Get subjects for each enrollment
+                    foreach (var enrollment in enrollments)
+                    {
+                        var subjectSql = @"
+                    SELECT 
+                        sub.subject_code,
+                        sub.subject_title,
+                        sch.schedule_day || ' ' || 
+                        TO_CHAR(sch.schedule_time_start, 'HH24:MI') || '-' || 
+                        TO_CHAR(sch.schedule_time_end, 'HH24:MI') as schedule,
+                        p.professor_fname || ' ' || p.professor_lname as professor
+                    FROM enrollment_subject es
+                    JOIN curriculum cu ON es.curriculum_id = cu.curriculum_id
+                    JOIN subject sub ON cu.subject_id = sub.subject_id
+                    JOIN schedule sch ON es.schedule_id = sch.schedule_id
+                    JOIN professor p ON sch.professor_id = p.professor_id
+                    WHERE es.enrollment_id = @enrollmentId";
+
+                        using (var cmd = new NpgsqlCommand(subjectSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@enrollmentId", enrollment.EnrollmentId);
+
+                            using (var reader = cmd.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    enrollment.Subjects.Add(new EnrollmentSubjectDto
+                                    {
+                                        SubjectCode = reader.GetString(0),
+                                        SubjectTitle = reader.GetString(1),
+                                        Schedule = reader.GetString(2),
+                                        Professor = reader.GetString(3)
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return Json(enrollments, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult ApproveEnrollment(int enrollmentId)
+        {
+            try
+            {
+                using (var conn = new NpgsqlConnection(connString))
+                {
+                    conn.Open();
+                    using (var cmd = new NpgsqlCommand(
+                        "UPDATE enrollment SET enrollment_status = 'Enrolled' WHERE enrollment_id = @enrollmentId",
+                        conn))
+                    {
+                        cmd.Parameters.AddWithValue("@enrollmentId", enrollmentId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                return Json(new { success = true, message = "Enrollment approved successfully!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        public class GradeDto
+        {
+            public int EnrollmentId { get; set; }
+            public int StudentId { get; set; }
+            public string StudentName { get; set; }
+            public string CourseName { get; set; }
+            public int YearLevel { get; set; }
+            public int Semester { get; set; }
+            public List<GradeSubjectDto> Subjects { get; set; }
+        }
+
+        public class GradeSubjectDto
+        {
+            public int CurriculumId { get; set; }
+            public string SubjectCode { get; set; }
+            public string SubjectTitle { get; set; }
+            public decimal? FinalGrade { get; set; }
+            public string Remarks { get; set; }
+        }
+
+        [HttpGet]
+        public JsonResult GetGrades(int? courseId, int? studentId)
+        {
+            try
+            {
+                var grades = new List<GradeDto>();
+
+                using (var conn = new NpgsqlConnection(connString))
+                {
+                    conn.Open();
+
+                    // Base query to get enrollments with grades
+                    var sql = @"
+                SELECT 
+                    e.enrollment_id, 
+                    e.student_id,
+                    s.student_fname || ' ' || s.student_lname as student_name,
+                    c.course_name,
+                    e.enrollment_yr_level as year_level,
+                    e.enrollment_semester as semester
+                FROM enrollment e
+                JOIN student s ON e.student_id = s.student_id
+                JOIN course c ON (
+                    SELECT course_id 
+                    FROM enrollment_subject es
+                    JOIN curriculum cu ON es.curriculum_id = cu.curriculum_id
+                    WHERE es.enrollment_id = e.enrollment_id
+                    LIMIT 1
+                ) = c.course_id
+                WHERE e.enrollment_status = 'Enrolled'";
+
+                    // Add filters if provided
+                    if (courseId.HasValue)
+                    {
+                        sql += " AND c.course_id = @courseId";
+                    }
+                    if (studentId.HasValue)
+                    {
+                        sql += " AND s.student_id = @studentId";
+                    }
+
+                    using (var cmd = new NpgsqlCommand(sql, conn))
+                    {
+                        if (courseId.HasValue) cmd.Parameters.AddWithValue("@courseId", courseId.Value);
+                        if (studentId.HasValue) cmd.Parameters.AddWithValue("@studentId", studentId.Value);
+
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                grades.Add(new GradeDto
+                                {
+                                    EnrollmentId = reader.GetInt32(0),
+                                    StudentId = reader.GetInt32(1),
+                                    StudentName = reader.GetString(2),
+                                    CourseName = reader.GetString(3),
+                                    YearLevel = reader.GetInt32(4),
+                                    Semester = reader.GetInt32(5),
+                                    Subjects = new List<GradeSubjectDto>()
+                                });
+                            }
+                        }
+                    }
+
+                    // Get subjects and grades for each enrollment
+                    foreach (var grade in grades)
+                    {
+                        var subjectSql = @"
+                    SELECT 
+                        cu.curriculum_id,
+                        sub.subject_code,
+                        sub.subject_title,
+                        g.final_grade,
+                        g.grade_remarks
+                    FROM enrollment_subject es
+                    JOIN curriculum cu ON es.curriculum_id = cu.curriculum_id
+                    JOIN subject sub ON cu.subject_id = sub.subject_id
+                    LEFT JOIN grade g ON g.enrollment_id = es.enrollment_id AND g.curriculum_id = cu.curriculum_id
+                    WHERE es.enrollment_id = @enrollmentId";
+
+                        using (var cmd = new NpgsqlCommand(subjectSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@enrollmentId", grade.EnrollmentId);
+
+                            using (var reader = cmd.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    grade.Subjects.Add(new GradeSubjectDto
+                                    {
+                                        CurriculumId = reader.GetInt32(0),
+                                        SubjectCode = reader.GetString(1),
+                                        SubjectTitle = reader.GetString(2),
+                                        FinalGrade = reader.IsDBNull(3) ? (decimal?)null : reader.GetDecimal(3),
+                                        Remarks = reader.IsDBNull(4) ? null : reader.GetString(4)
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return Json(grades, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SubmitGrades(int enrollmentId, List<GradeSubjectDto> grades)
+        {
+            try
+            {
+                using (var conn = new NpgsqlConnection(connString))
+                {
+                    conn.Open();
+                    using (var trans = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            foreach (var grade in grades)
+                            {
+                                // Check if grade already exists
+                                var checkSql = "SELECT COUNT(*) FROM grade WHERE enrollment_id = @enrollmentId AND curriculum_id = @curriculumId";
+                                using (var checkCmd = new NpgsqlCommand(checkSql, conn, trans))
+                                {
+                                    checkCmd.Parameters.AddWithValue("@enrollmentId", enrollmentId);
+                                    checkCmd.Parameters.AddWithValue("@curriculumId", grade.CurriculumId);
+                                    var count = (long)checkCmd.ExecuteScalar();
+
+                                    if (count > 0)
+                                    {
+                                        // Update existing grade
+                                        var updateSql = @"UPDATE grade SET 
+                                    final_grade = @finalGrade,
+                                    grade_remarks = @remarks
+                                    WHERE enrollment_id = @enrollmentId AND curriculum_id = @curriculumId";
+
+                                        using (var updateCmd = new NpgsqlCommand(updateSql, conn, trans))
+                                        {
+                                            updateCmd.Parameters.AddWithValue("@finalGrade", grade.FinalGrade);
+                                            updateCmd.Parameters.AddWithValue("@remarks", GetGradeRemarks(grade.FinalGrade));
+                                            updateCmd.Parameters.AddWithValue("@enrollmentId", enrollmentId);
+                                            updateCmd.Parameters.AddWithValue("@curriculumId", grade.CurriculumId);
+                                            updateCmd.ExecuteNonQuery();
+                                        }
+                                    }
+                                    else
+                                    {
+                                        // Insert new grade
+                                        var insertSql = @"INSERT INTO grade 
+                                    (final_grade, enrollment_id, curriculum_id, grade_remarks)
+                                    VALUES (@finalGrade, @enrollmentId, @curriculumId, @remarks)";
+
+                                        using (var insertCmd = new NpgsqlCommand(insertSql, conn, trans))
+                                        {
+                                            insertCmd.Parameters.AddWithValue("@finalGrade", grade.FinalGrade);
+                                            insertCmd.Parameters.AddWithValue("@enrollmentId", enrollmentId);
+                                            insertCmd.Parameters.AddWithValue("@curriculumId", grade.CurriculumId);
+                                            insertCmd.Parameters.AddWithValue("@remarks", GetGradeRemarks(grade.FinalGrade));
+                                            insertCmd.ExecuteNonQuery();
+                                        }
+                                    }
+                                }
+                            }
+
+                            trans.Commit();
+                            return Json(new { success = true, message = "Grades submitted successfully!" });
+                        }
+                        catch (Exception ex)
+                        {
+                            trans.Rollback();
+                            return Json(new { success = false, message = "Error submitting grades: " + ex.Message });
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        private string GetGradeRemarks(decimal? grade)
+        {
+            if (!grade.HasValue) return "Not Graded";
+            return grade <= 3.0m ? "Passed" : "Failed";
+        }
+
 
 
 

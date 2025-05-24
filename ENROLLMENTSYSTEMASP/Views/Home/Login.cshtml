@@ -25,6 +25,10 @@
         </form>
 
         <p>Don't have an account? <a href="/Home/Signup">Sign up now</a></p>
+        @if (ViewBag.Error != null)
+        {
+            <script>alert("@ViewBag.Error");</script>
+        }
     </div>
 </body>
 </html>

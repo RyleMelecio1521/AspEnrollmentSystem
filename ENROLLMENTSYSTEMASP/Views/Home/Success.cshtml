@@ -14,10 +14,10 @@
     <div class="success-container">
         <h2>Registered Successfully</h2>
 
-        <p><strong>Student ID:</strong></p>
-        <p><strong>Full Name:</strong></p>
-        <p><strong>Date of Birth:</strong> </p>
-        <p><strong>Email:</strong> </p>
+        <p><strong>Student ID:</strong> @TempData["student_id"]</p>
+        <p><strong>Full Name:</strong> @TempData["full_name"]</p>
+        <p><strong>Date of Birth:</strong> @TempData["dob"]</p>
+        <p><strong>Email:</strong> @TempData["email"]</p>
 
         <a href="/Home/Login">Go back to Login</a>
     </div>

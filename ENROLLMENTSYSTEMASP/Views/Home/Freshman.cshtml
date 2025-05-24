@@ -15,11 +15,12 @@
     <div class="freshman-container">
         <h1 class="freshman-title">FRESHMAN</h1>
 
+        <form method="post" action="/Home/Freshman" enctype="multipart/form-data">
             <label>SENIOR HIGH SCHOOL:</label>
-            <input type="text" name="senior_high_school" placeholder="Enter your senior high school" /><br /><br />
+            <input type="text" name="senior_high_school" required /><br /><br />
 
             <label>STRAND:</label>
-            <select name="strand">
+            <select name="strand" required>
                 <option value="STEM">STEM</option>
                 <option value="ABM">ABM</option>
                 <option value="GAS">GAS</option>
@@ -28,18 +29,19 @@
             </select><br /><br />
 
             <label>YEAR GRADUATED:</label>
-            <input type="text" name="year_graduated" placeholder="Enter your year graduated" /><br /><br />
+            <input type="text" name="year_graduated" required /><br /><br />
 
             <label>GWA:</label>
-            <input type="text" name="gwa" placeholder="Enter your GWA" /><br /><br />
+            <input type="text" name="gwa" required /><br /><br />
 
             <label>REPORT CARD:</label>
-            <input type="file" name="report_card" /><br /><br />
+            <input type="file" name="report_card"/><br /><br />
 
             <label>GOOD MORAL CERTIFICATE:</label>
-            <input type="file" name="good_moral_certificate" /><br /><br />
+            <input type="file" name="good_moral_certificate"/><br /><br />
 
             <input type="submit" value="SUBMIT" />
+        </form>
 
     </div>
 </body>

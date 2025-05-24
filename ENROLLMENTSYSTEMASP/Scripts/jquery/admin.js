@@ -482,38 +482,40 @@
         addScheduleDiv.hidden = !addScheduleDiv.hidden;
 
         if (!addScheduleDiv.hidden) {
-            // Clear previous content and add form
             addScheduleDiv.innerHTML = `
-            <h2>Add Schedule</h2>
-            <div>
-                <label>Day:</label>
-                <select id="schedule_day">
-                    <option value="Monday">Monday</option>
-                    <option value="Tuesday">Tuesday</option>
-                    <option value="Wednesday">Wednesday</option>
-                    <option value="Thursday">Thursday</option>
-                    <option value="Friday">Friday</option>
-                    <option value="Saturday">Saturday</option>
-                </select>
+            <div style="max-width: 500px; margin: 0 auto; text-align: left;">
+                <h2 style="text-align: center;">Add Schedule</h2>
+                <div>
+                    <label>Day:</label>
+                    <select id="schedule_day">
+                        <option value="">Select Day</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Start Time:</label>
+                    <input type="time" id="schedule_time_start" required>
+                </div>
+                <div>
+                    <label>End Time:</label>
+                    <input type="time" id="schedule_time_end" required>
+                </div>
+                <div>
+                    <label>Subject:</label>
+                    <select id="schedule_curriculum"></select>
+                </div>
+                <div>
+                    <label>Professor:</label>
+                    <select id="schedule_professor"></select>
+                </div>
+                <button id="submit_schedule" style="margin-top: 15px;">Submit Schedule</button>
+                <p id="schedule_response" style="margin-top: 10px;"></p>
             </div>
-            <div>
-                <label>Start Time:</label>
-                <input type="time" id="schedule_time_start" required>
-            </div>
-            <div>
-                <label>End Time:</label>
-                <input type="time" id="schedule_time_end" required>
-            </div>
-            <div>
-                <label>Subject:</label>
-                <select id="schedule_curriculum"></select>
-            </div>
-            <div>
-                <label>Professor:</label>
-                <select id="schedule_professor"></select>
-            </div>
-            <button id="submit_schedule">Submit Schedule</button>
-            <p id="schedule_response"></p>
         `;
 
             // Load curriculum options
@@ -551,9 +553,11 @@
                 const timeEnd = document.getElementById('schedule_time_end').value;
                 const curriculumId = document.getElementById('schedule_curriculum').value;
                 const professorId = document.getElementById('schedule_professor').value;
+                const responseEl = document.getElementById('schedule_response');
 
                 if (!day || !timeStart || !timeEnd || !curriculumId || !professorId) {
-                    alert('Please fill all fields');
+                    responseEl.textContent = 'Please fill all fields.';
+                    responseEl.style.color = 'red';
                     return;
                 }
 
@@ -565,6 +569,11 @@
                     ProfessorId: professorId
                 };
 
+                // Disable button to prevent double submission
+                const submitBtn = document.getElementById('submit_schedule');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+
                 fetch('/Admin/AddSchedule', {
                     method: 'POST',
                     headers: {
@@ -574,25 +583,458 @@
                 })
                     .then(response => response.json())
                     .then(data => {
-                        const responseEl = document.getElementById('schedule_response');
                         responseEl.textContent = data.message;
                         responseEl.style.color = data.success ? 'green' : 'red';
 
                         if (data.success) {
-                            // Clear form
                             document.getElementById('schedule_time_start').value = '';
                             document.getElementById('schedule_time_end').value = '';
                             document.getElementById('schedule_curriculum').selectedIndex = 0;
                             document.getElementById('schedule_professor').selectedIndex = 0;
+                            document.getElementById('schedule_day').selectedIndex = 0;
                         }
                     })
                     .catch(error => {
                         console.error('Error:', error);
-                        document.getElementById('schedule_response').textContent = 'Error submitting schedule';
-                        document.getElementById('schedule_response').style.color = 'red';
+                        responseEl.textContent = 'Error submitting schedule.';
+                        responseEl.style.color = 'red';
+                    })
+                    .finally(() => {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Schedule';
                     });
             });
         }
     });
+
+
+
+    document.getElementById("button_view_schedule").addEventListener("click", function () {
+        const viewSchedulesDiv = document.getElementById("view_schedules");
+        viewSchedulesDiv.hidden = !viewSchedulesDiv.hidden;
+
+        if (!viewSchedulesDiv.hidden) {
+            // Load courses into the dropdown
+            fetch('/Admin/GetCourses')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('course_select');
+                    select.innerHTML = '<option value="">Select Course</option>';
+                    data.forEach(course => {
+                        const option = document.createElement('option');
+                        option.value = course.CourseId;
+                        option.textContent = `${course.CourseName} (${course.CollegeName})`;
+                        select.appendChild(option);
+                    });
+                });
+        }
+    });
+
+    // Add this new event listener for the view schedule button
+    document.getElementById("view_shedule").addEventListener("click", function () {
+        const courseId = document.getElementById("course_select").value;
+        const yearLevel = document.getElementById("year_select").value;
+        const semester = document.getElementById("semester_select").value;
+
+        if (!courseId) {
+            alert("Please select a course");
+            return;
+        }
+
+        fetch(`/Admin/GetSchedules?courseId=${courseId}&yearLevel=${yearLevel}&semester=${semester}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById("schedules_container");
+                if (!container) {
+                    // Create container if it doesn't exist
+                    const newContainer = document.createElement("div");
+                    newContainer.id = "schedules_container";
+                    document.getElementById("view_schedules").appendChild(newContainer);
+                }
+
+                displaySchedules(data);
+            });
+    });
+
+    function displaySchedules(schedules) {
+        const container = document.getElementById("schedules_container");
+        container.innerHTML = "";
+
+        if (schedules.length === 0) {
+            container.innerHTML = "<p>No schedules found for the selected criteria.</p>";
+            return;
+        }
+
+        // Group by day
+        const groupedByDay = schedules.reduce((acc, schedule) => {
+            if (!acc[schedule.Day]) {
+                acc[schedule.Day] = [];
+            }
+            acc[schedule.Day].push(schedule);
+            return acc;
+        }, {});
+
+        // Create a table for each day
+        for (const day in groupedByDay) {
+            const daySchedules = groupedByDay[day];
+
+            const dayHeader = document.createElement("h3");
+            dayHeader.textContent = day;
+            container.appendChild(dayHeader);
+
+            const table = document.createElement("table");
+            table.className = "schedule-table";
+
+            table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Professor</th>
+                    <th>Room</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+            const tbody = table.querySelector("tbody");
+
+            daySchedules.forEach(schedule => {
+                const professorName = `${schedule.ProfessorLName}, ${schedule.ProfessorFName} ${schedule.ProfessorMName || ''}`.trim();
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                <td>${schedule.TimeStart} - ${schedule.TimeEnd}</td>
+                <td>${schedule.SubjectCode} - ${schedule.SubjectTitle}</td>
+                <td>${professorName}</td>
+                <td>${schedule.Room}</td>
+            `;
+                tbody.appendChild(tr);
+            });
+
+            container.appendChild(table);
+        }
+    }
+
+    document.getElementById("button_enroll_student").addEventListener("click", function () {
+        const enrollmentDiv = document.getElementById("enrollment_management");
+        enrollmentDiv.hidden = !enrollmentDiv.hidden;
+
+        if (!enrollmentDiv.hidden) {
+            // Initialize the enrollment management UI
+            enrollmentDiv.innerHTML = `
+            <h2>Manage Student Enrollments</h2>
+            
+            <div class="filter-section">
+                <label>Filter by Course:</label>
+                <select id="course_filter">
+                    <option value="">All Courses</option>
+                </select>
+                
+                <label>Filter by Student:</label>
+                <input type="text" id="student_filter" placeholder="Student ID">
+                
+                <button id="apply_filters">Apply Filters</button>
+            </div>
+            
+            <div id="enrollments_container"></div>
+        `;
+
+            // Load courses into the filter dropdown
+            fetch('/Admin/GetCourses')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('course_filter');
+                    data.forEach(course => {
+                        const option = document.createElement('option');
+                        option.value = course.CourseId;
+                        option.textContent = course.CourseName;
+                        select.appendChild(option);
+                    });
+                });
+
+            // Apply filters button
+            document.getElementById('apply_filters').addEventListener('click', function () {
+                const courseId = document.getElementById('course_filter').value || null;
+                const studentId = document.getElementById('student_filter').value || null;
+
+                loadEnrollments(courseId, studentId);
+            });
+
+            // Initial load of all pending enrollments
+            loadEnrollments();
+        }
+    });
+
+    function loadEnrollments(courseId = null, studentId = null) {
+        let url = '/Admin/GetPendingEnrollments?';
+        if (courseId) url += `courseId=${courseId}&`;
+        if (studentId) url += `studentId=${studentId}`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('enrollments_container');
+                container.innerHTML = '';
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p>No pending enrollments found.</p>';
+                    return;
+                }
+
+                data.forEach(enrollment => {
+                    const enrollmentCard = document.createElement('div');
+                    enrollmentCard.className = 'enrollment-card';
+
+                    // Basic enrollment info
+                    enrollmentCard.innerHTML = `
+                    <div class="enrollment-header">
+                        <h3>${enrollment.StudentName} (ID: ${enrollment.StudentId})</h3>
+                        <p>Course: ${enrollment.CourseName} - Year ${enrollment.YearLevel}, Semester ${enrollment.Semester}</p>
+                        <p>Status: <span class="status-badge">${enrollment.Status}</span></p>
+                        <p>Enrollment Date: ${new Date(enrollment.EnrollmentDate).toLocaleDateString()}</p>
+                        <button class="approve-btn" data-id="${enrollment.EnrollmentId}">Approve Enrollment</button>
+                    </div>
+                    <div class="subjects-container">
+                        <h4>Selected Subjects:</h4>
+                        <table class="subjects-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Subject Title</th>
+                                    <th>Schedule</th>
+                                    <th>Professor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjects_${enrollment.EnrollmentId}"></tbody>
+                        </table>
+                    </div>
+                `;
+
+                    container.appendChild(enrollmentCard);
+
+                    // Add subjects to the table
+                    const tbody = document.getElementById(`subjects_${enrollment.EnrollmentId}`);
+                    enrollment.Subjects.forEach(subject => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                        <td>${subject.SubjectCode}</td>
+                        <td>${subject.SubjectTitle}</td>
+                        <td>${subject.Schedule}</td>
+                        <td>${subject.Professor}</td>
+                    `;
+                        tbody.appendChild(row);
+                    });
+
+                    // Add event listener to approve button
+                    enrollmentCard.querySelector('.approve-btn').addEventListener('click', function () {
+                        const enrollmentId = this.getAttribute('data-id');
+                        approveEnrollment(enrollmentId);
+                    });
+                });
+            });
+    }
+
+    function approveEnrollment(enrollmentId) {
+        if (!confirm('Are you sure you want to approve this enrollment?')) return;
+
+        fetch('/Admin/ApproveEnrollment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ enrollmentId })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    // Refresh the enrollments list
+                    const courseFilter = document.getElementById('course_filter').value || null;
+                    const studentFilter = document.getElementById('student_filter').value || null;
+                    loadEnrollments(courseFilter, studentFilter);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+    }
+
+
+    document.getElementById("button_grade_students").addEventListener("click", function () {
+        const gradingDiv = document.getElementById("grading_management");
+        gradingDiv.hidden = !gradingDiv.hidden;
+
+        if (!gradingDiv.hidden) {
+            // Initialize the grading management UI
+            gradingDiv.innerHTML = `
+        <h2>Manage Student Grades</h2>
+        
+        <div class="filter-section">
+            <label>Filter by Course:</label>
+            <select id="grade_course_filter">
+                <option value="">All Courses</option>
+            </select>
+            
+            <label>Filter by Student:</label>
+            <input type="text" id="grade_student_filter" placeholder="Student ID">
+            
+            <button id="apply_grade_filters">Apply Filters</button>
+        </div>
+        
+        <div id="grades_container"></div>
+    `;
+
+            // Load courses into the filter dropdown
+            fetch('/Admin/GetCourses')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('grade_course_filter');
+                    data.forEach(course => {
+                        const option = document.createElement('option');
+                        option.value = course.CourseId;
+                        option.textContent = course.CourseName;
+                        select.appendChild(option);
+                    });
+                });
+
+            // Apply filters button
+            document.getElementById('apply_grade_filters').addEventListener('click', function () {
+                const courseId = document.getElementById('grade_course_filter').value || null;
+                const studentId = document.getElementById('grade_student_filter').value || null;
+
+                loadGrades(courseId, studentId);
+            });
+
+            // Initial load of all enrolled students
+            loadGrades();
+        }
+    });
+
+    function loadGrades(courseId = null, studentId = null) {
+        let url = '/Admin/GetGrades?';
+        if (courseId) url += `courseId=${courseId}&`;
+        if (studentId) url += `studentId=${studentId}`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('grades_container');
+                container.innerHTML = '';
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p>No enrolled students found.</p>';
+                    return;
+                }
+
+                data.forEach(grade => {
+                    const gradeCard = document.createElement('div');
+                    gradeCard.className = 'grade-card';
+
+                    // Basic grade info
+                    gradeCard.innerHTML = `
+                <div class="grade-header">
+                    <h3>${grade.StudentName} (ID: ${grade.StudentId})</h3>
+                    <p>Course: ${grade.CourseName} - Year ${grade.YearLevel}, Semester ${grade.Semester}</p>
+                </div>
+                <div class="subjects-container">
+                    <h4>Subjects:</h4>
+                    <table class="grades-table">
+                        <thead>
+                            <tr>
+                                <th>Subject Code</th>
+                                <th>Subject Title</th>
+                                <th>Grade (1.0-5.0)</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjects_${grade.EnrollmentId}"></tbody>
+                    </table>
+                </div>
+                <button class="submit-grades-btn" data-id="${grade.EnrollmentId}">Submit Grades</button>
+            `;
+
+                    container.appendChild(gradeCard);
+
+                    // Add subjects to the table with grade inputs
+                    const tbody = document.getElementById(`subjects_${grade.EnrollmentId}`);
+                    grade.Subjects.forEach(subject => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                    <td>${subject.SubjectCode}</td>
+                    <td>${subject.SubjectTitle}</td>
+                    <td>
+                        <input type="number" min="1.0" max="5.0" step="0.01" 
+                            class="grade-input" data-curriculum="${subject.CurriculumId}" 
+                            value="${subject.FinalGrade || ''}" 
+                            placeholder="Enter grade">
+                    </td>
+                    <td class="remarks-cell">${subject.Remarks || 'Not Graded'}</td>
+                `;
+                        tbody.appendChild(row);
+                    });
+
+                    // Add event listener to grade inputs to update remarks
+                    tbody.querySelectorAll('.grade-input').forEach(input => {
+                        input.addEventListener('input', function () {
+                            const gradeValue = parseFloat(this.value);
+                            const remarksCell = this.closest('tr').querySelector('.remarks-cell');
+
+                            if (isNaN(gradeValue)) {
+                                remarksCell.textContent = 'Not Graded';
+                            } else if (gradeValue <= 3.0) {
+                                remarksCell.textContent = 'Passed';
+                            } else {
+                                remarksCell.textContent = 'Failed';
+                            }
+                        });
+                    });
+
+                    // Add event listener to submit button
+                    gradeCard.querySelector('.submit-grades-btn').addEventListener('click', function () {
+                        const enrollmentId = this.getAttribute('data-id');
+                        submitGrades(enrollmentId);
+                    });
+                });
+            });
+    }
+
+    function submitGrades(enrollmentId) {
+        const gradeInputs = document.querySelectorAll(`#subjects_${enrollmentId} .grade-input`);
+        const grades = [];
+
+        gradeInputs.forEach(input => {
+            const curriculumId = input.getAttribute('data-curriculum');
+            const value = input.value.trim();
+
+            grades.push({
+                CurriculumId: parseInt(curriculumId),
+                FinalGrade: value ? parseFloat(value) : null
+            });
+        });
+
+        fetch('/Admin/SubmitGrades', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                enrollmentId: parseInt(enrollmentId),
+                grades: grades
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    // Refresh the grades list
+                    const courseFilter = document.getElementById('grade_course_filter').value || null;
+                    const studentFilter = document.getElementById('grade_student_filter').value || null;
+                    loadGrades(courseFilter, studentFilter);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            });
+    }
+
 
 });

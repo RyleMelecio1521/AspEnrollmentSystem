@@ -110,4 +110,261 @@
         box-shadow: 0 6px 20px rgba(46, 125, 50, 0.6);
     }
 
+/* Container for Study Load with fixed size & scroll */
+#custom_study_load {
+    max-height: 600px; /* Fixed height */
+    overflow-y: auto; /* Enable vertical scroll if needed */
+    overflow-x: hidden;
+    background-color: #ffffffdd; /* Slightly transparent white */
+    padding: 30px 40px;
+    margin-left: 300px;
+    margin-top: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    color: #222;
+    display: none; /* Initially hidden */
+}
 
+/* Subject Block Styling */
+.subject-block {
+    background-color: #f0f4ff;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(53, 122, 189, 0.1);
+}
+
+    /* Subject checkbox and radio styles */
+    .subject-block input[type="checkbox"],
+    .subject-block input[type="radio"] {
+        margin-right: 8px;
+        transform: scale(1.2);
+        accent-color: #357ABD;
+    }
+
+    /* Improve spacing for nested schedule radio buttons */
+    .subject-block label {
+        font-size: 16px;
+    }
+
+/* Header inside Study Load */
+#custom_study_load h2 {
+    font-size: 24px;
+    color: #357ABD;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: center;
+}
+#custom_study_load::-webkit-scrollbar {
+    width: 8px;
+}
+
+#custom_study_load::-webkit-scrollbar-thumb {
+    background-color: #357ABD;
+    border-radius: 6px;
+}
+
+#custom_study_load::-webkit-scrollbar-track {
+    background-color: #e1e9f2;
+}
+
+
+.view_cor {
+    background-color: #ffffffdd; /* translucent white */
+    margin-left: 300px; /* align with dashboard */
+    margin-top: 20px;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    color: #222;
+    max-height: 600px;
+    overflow-y: auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header styling */
+.cor-header h2 {
+    font-size: 28px;
+    color: #357ABD;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Meta info under header */
+.cor-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 30px;
+}
+
+    .cor-meta p {
+        margin: 0;
+    }
+
+/* COR table styling */
+.cor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+    color: #222;
+    box-shadow: 0 4px 12px rgba(53, 122, 189, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .cor-table thead {
+        background: linear-gradient(90deg, #4a90e2, #357ABD);
+        color: white;
+        font-weight: 600;
+    }
+
+    .cor-table th,
+    .cor-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .cor-table tbody tr:hover {
+        background-color: #f0f4ff;
+    }
+
+    .cor-table tfoot td {
+        font-weight: 700;
+        font-size: 16px;
+        background-color: #f9fafb;
+    }
+
+/* Print button styling */
+.btn-print {
+    background: linear-gradient(90deg, #4CAF50, #388E3C);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 12px 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(56, 142, 60, 0.4);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    display: block;
+    margin: 0 auto 20px auto;
+}
+
+    .btn-print:hover {
+        background: linear-gradient(90deg, #388E3C, #2E7D32);
+        box-shadow: 0 6px 20px rgba(46, 125, 50, 0.6);
+    }
+
+/* Scrollbar styling consistent with theme */
+.view_cor::-webkit-scrollbar {
+    width: 8px;
+}
+
+.view_cor::-webkit-scrollbar-thumb {
+    background-color: #357ABD;
+    border-radius: 6px;
+}
+
+.view_cor::-webkit-scrollbar-track {
+    background-color: #e1e9f2;
+}
+
+/* Error message styling */
+.error-message {
+    color: #d9534f; /* bootstrap red */
+    font-weight: 600;
+    text-align: center;
+    padding: 15px;
+    background-color: #f8d7da;
+    border-radius: 8px;
+    margin: 20px;
+}
+
+.view_grades {
+    background-color: #ffffffdd;
+    margin-left: 300px;
+    margin-top: 20px;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(53, 122, 189, 0.15);
+    color: #222;
+    max-height: 600px;
+    overflow-y: auto;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+    .view_grades h2 {
+        font-size: 28px;
+        color: #357ABD;
+        font-weight: 700;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+.semester-grades {
+    margin-bottom: 30px;
+}
+
+    .semester-grades h3 {
+        font-size: 20px;
+        color: #2a5f9e;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #e1e9f2;
+    }
+
+.grades-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+    color: #222;
+    box-shadow: 0 4px 12px rgba(53, 122, 189, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .grades-table thead {
+        background: linear-gradient(90deg, #4a90e2, #357ABD);
+        color: white;
+        font-weight: 600;
+    }
+
+    .grades-table th,
+    .grades-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .grades-table tbody tr:nth-child(even) {
+        background-color: #f9fafb;
+    }
+
+    .grades-table tbody tr:hover {
+        background-color: #f0f4ff;
+    }
+
+    .grades-table tfoot {
+        font-weight: 700;
+        background-color: #e1e9f2;
+    }
+
+.view_grades::-webkit-scrollbar {
+    width: 8px;
+}
+
+.view_grades::-webkit-scrollbar-thumb {
+    background-color: #357ABD;
+    border-radius: 6px;
+}
+
+.view_grades::-webkit-scrollbar-track {
+    background-color: #e1e9f2;
+}

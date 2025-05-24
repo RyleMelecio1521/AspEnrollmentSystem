@@ -15,29 +15,31 @@
     <div class="register-container">
         <h1 class="register-title">REGISTER</h1>
 
+        <form method="post" action="/Home/Signup">
             <label>FIRST NAME:</label>
-            <input type="text" name="fname" placeholder="Enter your first name" /><br />
+            <input type="text" name="fname" required /><br />
 
             <label>LAST NAME:</label>
-            <input type="text" name="lname" placeholder="Enter your last name" /><br />
+            <input type="text" name="lname" required /><br />
 
             <label>MIDDLE NAME:</label>
-            <input type="text" name="mname" placeholder="Enter your middle name" /><br />
+            <input type="text" name="mname" /><br />
 
             <label>DATE OF BIRTH:</label>
-            <input type="date" name="dob" /><br />
+            <input type="date" name="dob" required /><br />
 
             <label>CONTACT NUMBER:</label>
-            <input type="text" name="contact" placeholder="Enter your contact number" /><br />
+            <input type="text" name="contact" required /><br />
 
             <label>ADDRESS:</label>
-            <input type="text" name="address" placeholder="Enter your address" /><br />
+            <input type="text" name="address" required /><br />
 
             <label>EMAIL:</label>
-            <input type="email" name="email" placeholder="Enter your email" /><br />
+            <input type="email" name="email" required /><br />
 
             <label>GENDER:</label>
-            <select name="gender">
+            <select name="gender" required>
+                <option value="">Select</option>
                 <option value="male">Male</option>
                 <option value="female">Female</option>
             </select><br />
@@ -50,6 +52,7 @@
             </select><br />
 
             <input type="submit" value="NEXT" />
+        </form>
 
         <p>Already have an account? <a href="/Home/Login">Login here</a></p>
     </div>
