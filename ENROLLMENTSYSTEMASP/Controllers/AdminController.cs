@@ -21,6 +21,8 @@ namespace ENROLLMENTSYSTEMASP.Controllers
             public string CollegeName { get; set; }
         }
 
+
+
         [HttpPost]
         public ActionResult AddCollege(string collegeName)
         {
